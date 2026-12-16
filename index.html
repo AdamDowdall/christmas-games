@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Christmas game night</title>
 <meta name="claude:search" content="A phone game launcher for Christmas party games played by passing one phone around. Includes a forehead word-guessing game, describe-it, banned-words, humming and charades team games, drawing, an imposter bluffing game, pass-the-bomb, a letters-and-categories game, a British Christmas quiz in categories, would you rather, most likely to, never have I ever, cracker jokes and table tools like dice, a timer, a scoreboard and a Secret Santa draw. Festive night-time look with a decorated tree, with family, kids and an optional grown-ups mode.">
+<meta name="theme-color" content="#0b2a21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Xmas Games">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +126,7 @@ textarea{width:100%;min-height:120px;background:var(--bg);border:2px solid #2b63
 @keyframes fall{to{transform:translate3d(30px,105vh,0)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.roll,.flash-ok,.flash-no{animation:none}}
 main,header{position:relative;z-index:1}
+#install{position:relative;z-index:1;margin:12px max(16px,env(safe-area-inset-left)) 0;padding:12px 14px;border-radius:16px;background:var(--gold);color:#2a1a00;font-weight:700;display:flex;gap:10px;align-items:center}#install[hidden]{display:none}#install span{flex:1}#install button{background:rgba(0,0,0,.12);color:#2a1a00;min-height:36px;padding:6px 12px}
 h3.sec{font:700 30px/1.1 "Mountains of Christmas",cursive;margin:26px 0 0;color:var(--gold)}
 .prompt{min-height:180px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:2px dashed #3c7461}
 .pre{display:block;font-size:.6em;color:var(--mute);font-weight:700;margin-bottom:6px}
@@ -166,6 +174,7 @@ ol.five{text-align:left;font-size:22px;font-weight:700;margin:6px 0;padding-left
   <button id="adultBtn" class="ghost" aria-pressed="false">Grown-ups</button>
 </header>
 <div class="lights" id="lights" aria-hidden="true"></div>
+<div id="install" hidden></div>
 <main id="app"><p>Loading the games…</p></main>
 <div id="stage"></div>
 <div id="modal"></div>
@@ -645,6 +654,9 @@ adultBtn.addEventListener('click',()=>{
 const sn=document.getElementById('snow');sn.innerHTML=[...Array(36)].map(()=>`<i style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s;opacity:${.2+Math.random()*.6};transform:scale(${.5+Math.random()})"></i>`).join('');
 const lc=['#e2383f','#f6c64f','#3fbf6a','#4fb3e8','#fff'];document.getElementById('lights').innerHTML=[...Array(60)].map((_,i)=>`<i style="left:${i*40+15}px;background:${lc[i%5]};box-shadow:0 0 10px ${lc[i%5]};animation-delay:-${(i*.37)%2.4}s"></i>`).join('');
 const hd=document.querySelector('header');const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'));hro.observe(hd);
+{const ins=document.getElementById('install');let top=true;try{top=window.top===window}catch(e){top=false}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(top&&ios&&!standalone&&!ls.get('noInstall',false)){ins.innerHTML='<span>Make it an app: tap Share, then Add to Home Screen.</span><button id="insX" aria-label="Hide tip">Got it</button>';ins.hidden=false;document.getElementById('insX').addEventListener('click',()=>{ins.hidden=true;ls.set('noInstall',true)})}}
 syncAdult();route.go();
 }
 </script>
