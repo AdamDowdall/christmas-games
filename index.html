@@ -126,6 +126,21 @@ textarea{width:100%;min-height:120px;background:var(--bg);border:2px solid #2b63
 @keyframes fall{to{transform:translate3d(30px,105vh,0)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.roll,.flash-ok,.flash-no{animation:none}}
 main,header{position:relative;z-index:1}
+.word{overflow-wrap:normal;word-break:normal;hyphens:none}
+.card{min-height:0;overflow:hidden}
+.stage{overflow-y:auto}.fh2{overflow:hidden}
+.cd{font-size:min(120px,26vh)}
+@media(max-height:500px){
+ .stage .bar{min-height:0}.stage .bar button{min-height:40px;padding:6px 12px}
+ .cane{margin-top:6px;height:10px}
+ .card{padding:4px;gap:6px}
+ .bans{display:grid;grid-template-columns:repeat(3,auto);gap:2px 18px;font-size:17px;padding:8px 14px;justify-content:center}
+ .bans .lab{grid-column:1/-1}
+ .acts button{min-height:50px;font-size:19px}
+ .hint{font-size:15px;margin:4px 0}
+ .fb .mk{width:min(22vw,28vh)}.fbt{font-size:min(12vw,20vh)}.fbw{font-size:18px}
+ .reveal{font-size:18px}.q{font-size:clamp(20px,5vh,30px)}
+}
 .fh2{align-items:center;justify-content:center;text-align:center;gap:10px}
 .fh2 .clock{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
 .fh2 .quit{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));background:rgba(0,0,0,.3);z-index:4}
@@ -403,7 +418,20 @@ function play(){
   <div class="card"><div class="word">${esc(word)}</div>${bans}</div>
   <div class="acts"><button class="ghost" data-act="pass">Pass</button>${g.bans?'<button class="pri" data-act="buzz">Buzz!</button>':''}<button class="okb" data-act="got">Got it</button></div></div>`;
  }
+ fitWord();
 }
+// shrink the word until it fits its screen: no cut-off words or lines, whatever the phone or orientation
+function fitWord(){
+ const st=document.getElementById('st'),w=st&&st.querySelector('.word');if(!w)return;
+ const fh=st.classList.contains('fh2'),card=st.querySelector('.card');
+ const W=(fh?st.clientWidth-32:card.clientWidth-20),H=fh?st.clientHeight-130:0;
+ w.style.maxWidth=W+'px';
+ let f=Math.min(fh?130:84,Math.floor(st.clientHeight*(fh?.32:.2)));
+ const fits=()=>w.scrollWidth<=w.clientWidth+1&&(fh?w.offsetHeight<=H:card.scrollHeight<=card.clientHeight+1);
+ do{w.style.fontSize=f+'px';f-=2}while(f>=20&&!fits());
+}
+addEventListener('resize',()=>{if(R&&document.getElementById('st'))fitWord()});
+window.__show=x=>{if(R){R.deck[R.i]=x;play()}};
 function timer(){
  const left=(R.end-Date.now())/1000,c=document.getElementById('clk'),cn=document.getElementById('cane');if(cn)cn.style.width=Math.max(0,left/R.secs*100)+'%';
  if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=10)}
