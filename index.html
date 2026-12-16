@@ -330,6 +330,7 @@ function setup(id){
  app.innerHTML=`<div class="big">${g.name}</div><ol class="how">${g.how.map(h=>`<li>${h}</li>`).join('')}</ol>
  ${g.type==='odd'?oddOpts():''}
  ${g.bans?`<h3>Cards</h3><p class="note">${BAN.length} festive cards${S.adult?` plus ${BAN_A.length} cheeky ones`:''}.</p>`:`<h3>Word packs</h3>${chipsFor(g)}`}
+ ${g.fh?`<h3>Scoring</h3><div class="chips"><button class="chip" data-act="tiltT" aria-pressed="${ls.get('tilt',true)}">Tilt to score</button></div><p class="note">Tilt the phone down for got it, up to pass. Works when the games are opened from your own web address or Home Screen app; tapping always works too.</p>`:''}
  ${g.type==='round'?`<h3>Timer</h3><div class="chips" id="secs">${[30,45,60,90].map(s=>`<button class="chip" data-secs="${s}" aria-pressed="${s===secs}">${s} seconds</button>`).join('')}</div>`:''}
  ${g.team?teamLine():''}
  <button class="pri start" data-act="${g.type==='odd'?'oddGo':'go'}" data-g="${g.id}">Start</button>`;
@@ -341,16 +342,32 @@ function deckFor(g){
  if(g.bans){const b=S.adult?BAN.concat(BAN_A):BAN;return draw(b)}
  const w=[].concat(...packsOK().filter(p=>S.sel[g.id].includes(p.id)).map(p=>p.w));return draw([...new Set(w)]);
 }
+// ---------- tilt to score ----------
+const T2={ok:false,asked:false,on:false,armed:false,last:0};
+function tiltAsk(){
+ try{const D=window.DeviceOrientationEvent;if(!D)return;
+  if(typeof D.requestPermission==='function'){if(T2.ok)return;D.requestPermission().then(r=>{T2.ok=r==='granted'}).catch(()=>{T2.ok=false})}
+  else T2.ok=true}catch(e){T2.ok=false}
+}
+const landscape=()=>{try{const a=screen.orientation?screen.orientation.angle:window.orientation;if(typeof a==='number')return Math.abs(a)===90||a===270}catch(e){}return innerWidth>innerHeight};
+addEventListener('deviceorientation',e=>{
+ if(!T2.ok||!ls.get('tilt',true)||!R||!R.g.fh||!R.end||Date.now()>R.end||!document.getElementById('st'))return;
+ const b=e.beta,g=e.gamma;if(b==null||g==null||!landscape())return;
+ const ag=Math.abs(g);
+ if(ag>70){T2.armed=true;return}
+ if(T2.armed&&ag<45&&Date.now()-T2.last>600){T2.armed=false;T2.last=Date.now();mark(Math.abs(b)>90?1:0)}
+});
 function go(id,fs){
  const g=G(id);const secs=S.secs[g.id]||g.secs;
  R={g,deck:deckFor(g),i:0,log:[],secs,team:g.team&&S.teams.length?S.turn%S.teams.length:-1};
+ T2.on=false;if(g.fh&&ls.get('tilt',true))tiltAsk();
  if(g.fh&&fs){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
  wake(true);
  let n=g.fh?5:3;
  const who=R.team>=0?esc(S.teams[R.team].n)+', ':'';
- const cd=()=>{stage.innerHTML=`<div class="stage"><div class="card"><p class="hint">${g.fh?'Turn the phone sideways and hold it on your forehead, screen facing out.':who+'get ready…'}</p><div class="cd">${n}</div><p class="hint">${g.fh?'Green half: got it. Red half: pass.':'Describer only: no peeking, guessers!'}</p></div><button class="ghost" data-act="toHome">Cancel</button></div>`;beep(520,.15)};
+ const cd=()=>{stage.innerHTML=`<div class="stage"><div class="card"><p class="hint">${g.fh?'Turn the phone sideways and hold it on your forehead, screen facing out.':who+'get ready…'}</p><div class="cd">${n}</div><p class="hint">${g.fh?(T2.ok&&ls.get('tilt',true)?'Tilt down: got it. Tilt up: pass. Or tap the halves.':'Green half: got it. Red half: pass.'):'Describer only: no peeking, guessers!'}</p></div><button class="ghost" data-act="toHome">Cancel</button></div>`;beep(520,.15)};
  cd();stopTick();
- tick=setInterval(()=>{n--;if(n>0)cd();else{stopTick();bell(true);R.end=Date.now()+secs*1000;play();tick=setInterval(timer,200)}},1000);
+ tick=setInterval(()=>{n--;if(n>0)cd();else{stopTick();bell(true);R.end=Date.now()+secs*1000;T2.armed=false;play();tick=setInterval(timer,200)}},1000);
 }
 function cur(){if(R.i>=R.deck.length){R.deck=R.deck.concat(deckFor(R.g));}return R.deck[R.i]}
 function play(){
@@ -605,6 +622,7 @@ document.addEventListener('click',e=>{
  if(d.tset){T.tRun=false;stopTick();T.tLeft=+d.tset;tTimer();return}
  const a=d.act;if(!a)return;
  const acts={
+  tiltT:()=>{const v=!ls.get('tilt',true);ls.set('tilt',v);b.setAttribute('aria-pressed',v);if(v)tiltAsk()},
   go:()=>go(d.g,true),again:()=>go(R.g.id,true),setupAgain:()=>{stage.innerHTML='';setup(R.g.id)},
   got:()=>mark(1),pass:()=>mark(0),buzz:()=>mark(-1),
   endRound:()=>{stopTick();results()},
