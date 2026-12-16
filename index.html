@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas game night</title>
+<meta name="claude:search" content="A phone game launcher for Christmas party games played by passing one phone around. Includes a forehead word-guessing game, describe-it, banned-words, humming and charades team games, drawing, an imposter bluffing game, pass-the-bomb, a letters-and-categories game, a British Christmas quiz in categories, would you rather, most likely to, never have I ever, cracker jokes and table tools like dice, a timer, a scoreboard and a Secret Santa draw. Festive night-time look with a decorated tree, with family, kids and an optional grown-ups mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2a21;--bg2:#113a2e;--card:#16473a;--ink:#fff8ee;--mute:#bcd6c9;--red:#e2383f;--red2:#a51d27;--gold:#f6c64f;--snow:#ffffff;--ok:#3fbf6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:900;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
+.pri:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+.gold{background:var(--gold);color:#2a1a00;box-shadow:0 4px 0 #b88c1d}
+.ghost{background:transparent;border:2px solid #3c7461}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));background:rgba(11,42,33,.94);backdrop-filter:blur(6px);border-bottom:1px solid #1f5544}
+header h1{font:700 clamp(20px,6vw,28px)/1.05 "Mountains of Christmas",cursive;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#back{padding:8px 14px;min-width:44px}
+#adultBtn{font-size:14px;padding:8px 12px}
+#adultBtn[aria-pressed=true]{background:var(--red);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.hero{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#061b16,#0f3d30);min-height:220px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.hero h2{font:700 clamp(36px,8vw,56px)/1.02 "Mountains of Christmas",cursive;margin:0 0 8px;color:var(--snow)}
+.hero p{margin:0;color:var(--mute);max-width:34ch}
+.hero .txt{padding:22px}
+.hero svg{width:100%;height:100%;display:block}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hero .txt{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,#061b16 45%);padding-top:60px}.hero svg{height:300px}}
+.mode{margin:12px 0 4px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:18px;background:var(--bg2);border:1px solid #21594a;font-weight:400}
+.tile:hover{background:var(--card)}
+.tile svg{flex:none;width:54px;height:54px}
+.tile b{display:block;font-size:18px;line-height:1.15}
+.tile small{display:block;color:var(--mute);font-size:14px;line-height:1.3;margin-top:2px}
+h3{font:900 22px/1.15 Nunito,sans-serif;margin:20px 0 8px}
+.big{font:700 clamp(34px,9vw,54px)/1.05 "Mountains of Christmas",cursive;margin:4px 0 10px}
+ol.how{padding-left:22px;margin:0;color:var(--mute)}ol.how li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg2);border:2px solid #2b6352;font-weight:700;padding:8px 14px;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.chip.adult{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.panel{background:var(--bg2);border-radius:20px;padding:16px;margin-top:14px;border:1px solid #21594a}
+.turn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.turn strong{color:var(--gold);font-size:20px}
+.start{width:100%;font-size:22px;min-height:60px;margin-top:18px}
+/* play */
+.stage{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.clock{font:900 30px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.clock.low{color:var(--red)}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px;gap:10px}
+.word{font:900 clamp(38px,10vw,84px)/1.05 Nunito,sans-serif;overflow-wrap:anywhere}
+.bans{list-style:none;padding:12px 18px;margin:0;background:var(--red2);border-radius:16px;font-size:22px;font-weight:700;min-width:min(100%,280px)}
+.bans li{padding:2px 0}
+.bans .lab{font-size:14px;opacity:.85}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+.acts button{min-height:68px;font-size:22px}
+.okb{background:var(--ok);color:#06210f;box-shadow:0 4px 0 #23813f}
+.cd{font:900 120px/1 Nunito,sans-serif;color:var(--gold)}
+/* forehead */
+.fh{padding:0;display:grid;grid-template-rows:1fr 1fr}
+.fh .zone{display:flex;align-items:center;justify-content:center;border-radius:0;font-size:24px;min-height:0}
+.fh .zp{background:#7a1219;color:#ffd9db}.fh .zc{background:#156b36;color:#dfffe9}
+.fh .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}
+.fh .word{font-size:clamp(44px,12vw,110px);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.fh .clock{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff}
+.fh .quit{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));pointer-events:auto;background:rgba(0,0,0,.35);z-index:2}
+@media(orientation:landscape){.fh{grid-template-rows:1fr;grid-template-columns:1fr 1fr}}
+.flash-ok{animation:fo .35s}.flash-no{animation:fn .35s}
+@keyframes fo{from{box-shadow:inset 0 0 0 100vmax rgba(63,191,106,.55)}}@keyframes fn{from{box-shadow:inset 0 0 0 100vmax rgba(226,56,63,.5)}}
+.res{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.res button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.res .g{background:#174f33}.res .p{background:#3a1e22;color:#e9c3c6}
+.score{font:900 64px/1 Nunito,sans-serif;color:var(--gold)}
+/* odd one out */
+.reveal{flex:1;border-radius:24px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:20px;gap:10px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.reveal.on{background:var(--gold);color:#2a1a00}
+.reveal.imp{background:var(--red);color:#fff}
+.step{display:flex;gap:10px;align-items:center}
+.step button{width:48px;font-size:24px;padding:0}
+.step output{font:900 28px/1 Nunito,sans-serif;min-width:2ch;text-align:center}
+/* quiz / wyr */
+.q{font:900 clamp(24px,6vw,36px)/1.2 Nunito,sans-serif;margin:10px 0}
+.ans{font-size:24px;font-weight:900;color:var(--gold);min-height:36px}
+.wyr{display:grid;gap:12px}
+.wyr button{min-height:150px;font-size:22px;line-height:1.25;padding:18px;border-radius:22px}
+.wyr button:first-child{background:var(--red)}.wyr button:last-child{background:#1d6b8c}
+.or{font:700 34px "Mountains of Christmas",cursive;text-align:center;margin:0}
+/* tools */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a00}
+.team{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;margin:8px 0}
+.team input{background:var(--bg);border:2px solid #2b6352;border-radius:12px;padding:8px 10px;font-size:16px;font-weight:700}
+.team output{font:900 28px/1 Nunito,sans-serif;color:var(--gold);min-width:2.2ch;text-align:center}
+.team button{width:48px;padding:0;font-size:22px}
+textarea{width:100%;min-height:120px;background:var(--bg);border:2px solid #2b6352;border-radius:12px;padding:10px;font-size:16px}
+.dice{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.die{width:84px;height:84px;background:#fff;border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;box-shadow:0 5px 0 #c9c1b4}
+.die i{width:16px;height:16px;border-radius:50%;background:#b0141c;place-self:center;visibility:hidden}
+.die i.v{visibility:visible}
+.roll{animation:rl .5s}@keyframes rl{30%{transform:rotate(-14deg) scale(.9)}70%{transform:rotate(10deg)}}
+.tbig{font:900 clamp(70px,22vw,140px)/1 Nunito,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+.teams-out{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.teams-out div{background:var(--card);border-radius:16px;padding:12px}
+.teams-out b{color:var(--gold)}
+.pick{font:900 clamp(40px,12vw,72px)/1.1 Nunito,sans-serif;text-align:center;color:var(--gold);min-height:1.2em;margin:16px 0;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal div{background:var(--bg2);border-radius:20px;padding:20px;max-width:420px;border:2px solid var(--red)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,105vh,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.roll,.flash-ok,.flash-no{animation:none}}
+main,header{position:relative;z-index:1}
+h3.sec{font:700 30px/1.1 "Mountains of Christmas",cursive;margin:26px 0 0;color:var(--gold)}
+.prompt{min-height:180px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:2px dashed #3c7461}
+.pre{display:block;font-size:.6em;color:var(--mute);font-weight:700;margin-bottom:6px}
+details summary{cursor:pointer;min-height:32px}
+.pudbtn{background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:30px;padding:10px 30px;border-radius:40px;background:var(--red);box-shadow:0 6px 0 var(--red2)}
+.pudbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red2)}
+.hop{animation:hop .25s}@keyframes hop{50%{transform:scale(.92) rotate(-4deg)}}
+.bang{background:radial-gradient(circle,#ff8a3c,#b3122e 60%,#3a0610)}
+.letter{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--red);font:900 72px/1 Nunito,sans-serif;box-shadow:inset -10px -12px 0 rgba(0,0,0,.2),inset 8px 8px 0 rgba(255,255,255,.18)}
+ol.five{text-align:left;font-size:22px;font-weight:700;margin:6px 0;padding-left:30px}ol.five li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){.hop{animation:none}}
+.lights{overflow:hidden;position:sticky;top:var(--hh,64px);z-index:4;height:22px;pointer-events:none;background:radial-gradient(circle at 50% 2px,transparent 0 13px,#123d30 13px 15px,transparent 15px) 0 -10px/40px 26px repeat-x}
+.lights i{position:absolute;top:6px;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:tw 2.4s ease-in-out infinite}
+.lights i::before{content:"";position:absolute;top:-4px;left:2px;width:6px;height:5px;background:#5b6b63;border-radius:2px}
+@keyframes tw{50%{opacity:.35}}
+.bb{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin-top:8px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.18),inset 6px 6px 0 rgba(255,255,255,.18)}
+.bb::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:18px;height:10px;border-radius:3px;background:linear-gradient(#f9df8c,#c79a22)}
+.bb::after{content:"";position:absolute;top:-17px;left:50%;width:10px;height:10px;margin-left:-5px;border:2px solid #c79a22;border-radius:50%;border-bottom-color:transparent}
+.bb svg{width:42px;height:42px}
+.tile:nth-child(3n+1) .bb{background:#c4232c}.tile:nth-child(3n+2) .bb{background:#1d6b8c}.tile:nth-child(3n) .bb{background:#d9a51c}
+.tile{padding-top:18px;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;right:-20px;bottom:-20px;width:70px;height:70px;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/14px 14px;opacity:.12}
+.board{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.board span{background:var(--bg2);border:1px solid #21594a;border-radius:999px;padding:6px 14px;font-weight:700}
+.board b{color:var(--gold);margin-left:6px}
+.cane{height:14px;border-radius:999px;background:#2a1215;overflow:hidden;margin:10px 0 0}
+.cane div{height:100%;background:repeating-linear-gradient(-45deg,#fff 0 10px,#e2383f 10px 20px);border-radius:999px;transition:width .2s linear}
+.fh .cane{position:absolute;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));margin:0;pointer-events:none}
+.stage{background:radial-gradient(ellipse at 50% 0,#17523f,var(--bg) 70%)}
+.hint{font-size:18px;color:var(--mute)}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.burst i{position:absolute;left:50%;top:40%;width:10px;height:10px;border-radius:2px;animation:pop 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.wyr{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.wyr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}}
+.wyr button{transition:opacity .2s,transform .2s}.wyr button.pick{transform:scale(1.03);outline:4px solid var(--gold)}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}.burst{display:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+  <button id="back" class="ghost" hidden aria-label="Back to games">&larr;</button>
+  <h1>Christmas game night</h1>
+  <button id="adultBtn" class="ghost" aria-pressed="false">Grown-ups</button>
+</header>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<main id="app"><p>Loading the games…</p></main>
+<div id="stage"></div>
+<div id="modal"></div>
+<script>
+{
+// ---------- data ----------
+const P=s=>s.split('|').map(x=>x.trim()).filter(Boolean);
+const PACKS=[
+ {id:'xmas',n:'Christmas',k:'all',w:P(`Santa|Reindeer|Snowman|Mince pie|Christmas cracker|Mistletoe|Tinsel|Advent calendar|Stocking|Chimney|Elf|Sleigh|Nativity play|Brussels sprouts|Christmas jumper|Wrapping paper|Fairy lights|Turkey|Carol singers|Snowball fight|Gingerbread man|Bauble|Wreath|Panto|Boxing Day|Christmas pudding|Holly|Candy cane|North Pole|Secret Santa|The King's Speech|Selection box|Paper hat|Icicle|Sledging|Midnight Mass|Christmas card|Angel|Shepherd|Three wise men|Frankincense|Robin|Yule log|Eggnog|Pigs in blankets|Christmas Eve|Letter to Santa|Grotto|Nutcracker|Snow globe`)},
+ {id:'film',n:'Christmas films & telly',k:'all',w:P(`Home Alone|Elf|Love Actually|The Snowman|The Muppet Christmas Carol|The Holiday|Die Hard|Gavin and Stacey Christmas special|Strictly Christmas special|Only Fools and Horses|The Grinch|Nativity!|Arthur Christmas|The Polar Express|Miracle on 34th Street|Frozen|It's a Wonderful Life|Paddington 2|Wallace and Gromit|The Gruffalo|Doctor Who Christmas special|Call the Midwife|Bake Off Christmas special|Jingle All the Way|The Santa Clause|Scrooged|Klaus|The Nightmare Before Christmas|Gremlins|Edward Scissorhands|National Lampoon's Christmas Vacation|Last Christmas|Stick Man|Room on the Broom|The Snowman and the Snowdog|Morecambe and Wise|Top of the Pops Christmas|The Royle Family|The Vicar of Dibley|Blackadder's Christmas Carol|EastEnders Christmas Day|Coronation Street Christmas|Bridget Jones's Diary|Mary Poppins|The Wizard of Oz|Christmas University Challenge|The Christmas Chronicles|Noelle|Jack Frost|A Christmas Carol`)},
+ {id:'faces',n:'Christmas faces',k:'all',w:P(`Father Christmas|Mrs Claus|Jack Frost|Ebenezer Scrooge|Tiny Tim|The Grinch|Buddy the Elf|Kevin McCallister|Rudolph|Frosty the Snowman|Olaf|Kermit the Frog|Miss Piggy|Paddington|Mariah Carey|Michael Bublé|Shakin' Stevens|Cliff Richard|Noddy Holder|George Michael|Chris Rea|Elton John|Ed Sheeran|LadBaby|Mary Berry|Paul Hollywood|Nigella Lawson|Gordon Ramsay|Jamie Oliver|Delia Smith|The King|Claudia Winkleman|Tess Daly|Ant and Dec|Graham Norton|David Attenborough|Hugh Grant|Bill Nighy|Macaulay Culkin|Will Ferrell|Jim Carrey|Michael Caine|Del Boy|Mr Bean|Nessa from Gavin and Stacey|The Snowman|The Gruffalo|Mary and Joseph|The Angel Gabriel|Good King Wenceslas`)},
+ {id:'songs',n:'Christmas songs',k:'all',w:P(`Last Christmas|Fairytale of New York|All I Want for Christmas Is You|Merry Xmas Everybody|Do They Know It's Christmas?|Jingle Bells|Driving Home for Christmas|Step into Christmas|Stay Another Day|Mistletoe and Wine|Walking in the Air|Rockin' Around the Christmas Tree|Wonderful Christmastime|I Wish It Could Be Christmas Everyday|Lonely This Christmas|Santa Claus Is Comin' to Town|Silent Night|Away in a Manger|Deck the Halls|Frosty the Snowman|Rudolph the Red-Nosed Reindeer|White Christmas|Let It Snow!|Feliz Navidad|Merry Christmas Everyone|Jingle Bell Rock|Little Drummer Boy|Once in Royal David's City|O Come All Ye Faithful|We Wish You a Merry Christmas|The Twelve Days of Christmas|Winter Wonderland|Have Yourself a Merry Little Christmas|Santa Baby|Underneath the Tree|Mary's Boy Child|Happy Xmas (War Is Over)|Sleigh Ride|Hark! The Herald Angels Sing|Ding Dong Merrily on High`)},
+ {id:'food',n:'Christmas dinner',k:'all',w:P(`Pigs in blankets|Mince pie|Christmas pudding|Yorkshire pudding|Roast potatoes|Bread sauce|Cranberry sauce|Gravy|Trifle|Quality Street|Chocolate orange|Cheese board|Stilton|Christmas cake|Marzipan|Mulled wine|Hot chocolate|Sausage roll|Turkey sandwich|Bubble and squeak|Parsnips|Stuffing|Custard|Brandy butter|Satsuma|Walnuts|After Eights|Prawn cocktail|Smoked salmon|Gingerbread|Yule log|Candy cane|Roasted chestnuts|Eggnog|Snowball cocktail|Sherry|Baileys|Selection box|Chocolate coins|Turkey curry|Leftovers|Panettone|Stollen|Cheese and crackers|Pickled onions|Twiglets|Celebrations|Brussels sprouts|Red cabbage|Christmas crackers`)},
+ {id:'brit',n:'British Christmas',k:'all',w:P(`Boxing Day sales|Panto|The King's Speech|Christmas Day swim|Boxing Day football|Christmas number one|Carol service|Nativity play|Paper hats|Secret Santa|Office party|Christmas jumper day|Lights switch-on|Christmas market|Ice rink|Santa's grotto|Mountain of wrapping paper|Christmas Day walk|Christmas telly guide|John Lewis advert|Coca-Cola truck|Kevin the Carrot|Christmas card list|Snow day|Gritter lorry|Frosty windscreen|Hot water bottle|New Year's Eve|Auld Lang Syne|Big Ben bongs|Hogmanay|Twelfth Night|Christingle|Wassailing|Turkey queue at the butcher's|Last-minute shopping|Christmas Eve box|Elf on the Shelf|Advent candle|Brass band carols|Christmas tree farm|Boxing Day leftovers|Charity Christmas jumper|Selection box for breakfast|Falling asleep in front of the telly|Board games after dinner|Charades|Mulled wine stall|Wreath on the door|Robin on a card`)},
+ {id:'act',n:'Act it out',k:'all',w:P(`Pulling a cracker|Wrapping a present|Carving the turkey|Ice skating|Building a snowman|Decorating the tree|Opening a stocking|Falling asleep after lunch|Doing the washing up|Untangling fairy lights|Sledging|Making a snow angel|Singing carols|Santa stuck in the chimney|Being a reindeer|A snowman melting|An elf making toys|Dodging the mistletoe|Eating too much|Putting on a paper hat|Reading a cracker joke|Skiing|Snowball fight|Writing a letter to Santa|Stuffing the turkey|Peeling sprouts|Setting the pudding on fire|Ringing sleigh bells|A nutcracker soldier|Hanging up a stocking|Dancing at the office party|Shovelling snow|Scraping ice off the car|Making gingerbread|Watching the King's Speech|A Christmas Day swim|Trying on a Christmas jumper|A panto dame|A shepherd watching sheep|The Angel Gabriel|A wise man on a camel|Rudolph flying|Opening an advent calendar|Boxing Day sales rush|Putting the star on top|Selfie with Santa|Pretending to love a present|Hiding presents|Carrying the Christmas tree home|Conducting the carol choir`)},
+ {id:'animals',n:'Winter animals',k:'all',w:P(`Penguin|Polar bear|Reindeer|Robin|Arctic fox|Snowy owl|Husky|Walrus|Seal|Moose|Turkey|Donkey|Camel|Sheep|Ox|Hedgehog|Red squirrel|Partridge|French hen|Turtle dove|Swan|Goose|Badger|Wolf|Snow leopard|Puffin|Orca|Narwhal|Mountain hare|Stoat|Lemming|Yak|Woolly mammoth|Emperor penguin|Beluga whale|Sled dog|Wren|Blue tit|Fox cub|Highland cow`)},
+ {id:'kids',n:'Kids (easy)',k:'kids',w:P(`Santa|Snowman|Elf|Reindeer|Rudolph|Present|Star|Angel|Stocking|Candy cane|Snowball|Sleigh|Christmas tree|Bell|Penguin|Polar bear|Robin|Gingerbread man|Teddy bear|Toy train|Rocking horse|Drum|Olaf|Elsa|Grinch|Snowflake|Mittens|Woolly hat|Cracker|Chocolate|Carrot|Chimney|Fireplace|Fairy lights|Bauble|Donkey|Sheep|Baby Jesus|Moon|Sledge|Igloo|Ice skates|Gruffalo|Paddington|Bluey|Peppa Pig|Hot chocolate|Mince pie|Snow globe|Presents under the tree`)},
+ {id:'toys',n:'Toys & presents',k:'all',w:P(`Rubik's Cube|Lego|Scalextric|Tamagotchi|Game Boy|Furby|Barbie|Action Man|Sylvanian Families|Etch A Sketch|Slinky|Yo-yo|Space Hopper|Spirograph|Buzz Lightyear|Teddy bear|Rocking horse|Train set|Remote-control car|Kite|Bike with a bow on|Selection box|Socks|Bath set|Board game|Jigsaw puzzle|Pogo stick|Roller skates|Skateboard|Walkie-talkies|Doll's house|Toy kitchen|Magic set|Chemistry set|Telescope|Football kit|Smartwatch|Headphones|Video game console|Slippers|Dressing gown|Perfume|Aftershave|Box of chocolates|Gift voucher|Novelty mug|Calendar|Book|Pyjamas|Snow globe`)},
+ {id:'party',n:'After the sherry',k:'adult',w:P(`Office Christmas party|Kissing under the mistletoe|Beer goggles|Hangover|Walk of shame|Dad dancing|Drunk karaoke|Snogging|Skinny dipping|Cheesy chat-up line|Dating app|Speed dating|Hen do|Stag do|Prosecco|Jägerbomb|Last orders|Pub crawl|Tequila shot|Beer pong|Flirting|Bumping into your ex|Drunk text|Morning after|Strip poker|Love bite|Booty call|Wardrobe malfunction|Lap dance|Toyboy|Cougar|Sugar daddy|Spin the bottle|Pole dancing|Saucy Santa|Naughty list|Hot tub|Mile-high club|Hen party willy straws|Sexy elf costume|Sambuca|Dry January|Gin o'clock|Baileys for breakfast|Carpet burn|Passed out on the sofa|Kebab at 3am|Pulling a sickie|Sleeping through the King's Speech|Accidental reply-all`)},
+ {id:'awk',n:'Awkward family',k:'adult',w:P(`Grandma's had too much Baileys|Arguing over Monopoly|Burnt the turkey|Regifting|Forgot a present|Pretending to like a present|Mother-in-law|Talking politics at dinner|Uncle's terrible jokes|Falling asleep in the gravy|Snoring on the sofa|Fight over the remote|Too many sprouts|Fart under the table|Who ate the last Quality Street|Hiding from the neighbours|Batteries not included|Socks again|Family WhatsApp group|Divorce papers|Christmas Day walk|Cousin's new boyfriend|Plus-one nobody likes|Overcooked sprouts|Hungover Christmas morning|Secret Santa disaster|Flashing the neighbours|Cheeky elf on the shelf|Walking in on your parents|Tinder match with a cousin`)}
+];
+const BAN=P(`Santa>Father Christmas,beard,presents,North Pole,red|Snowman>snow,carrot,cold,build,frosty|Mince pie>pastry,fruit,Christmas,eat,mincemeat|Cracker>pull,bang,joke,hat,crispy|Turkey>bird,roast,dinner,gobble,country|Reindeer>Rudolph,antlers,sleigh,deer,Santa|Mistletoe>kiss,berries,plant,hang,under|Elf>Santa,helper,ears,small,shelf|Sprouts>green,vegetable,Brussels,cabbage,smell|Panto>theatre,he's behind you,dame,Cinderella,oh no|Stocking>sock,hang,fireplace,presents,leg|Snowball>throw,snow,fight,cold,ball|Advent calendar>door,chocolate,December,count,window|Tinsel>tree,sparkly,shiny,decoration,string|Carol>sing,song,door,choir,Christmas|Chimney>smoke,roof,fire,Santa,sweep|Christmas tree>pine,decorate,needles,star,fir|Wrapping paper>present,tape,gift,roll,Sellotape|Grotto>Santa,cave,visit,shopping centre,elves|Gravy>Bisto,brown,sauce,pour,roast|Hangover>drink,headache,morning,alcohol,sick|Bake Off>cake,tent,Paul Hollywood,baking,show|Christmas card>post,send,stamp,envelope,write|Pantomime horse>costume,two people,legs,back,front|Nativity>Jesus,play,stable,manger,school|King's Speech>monarch,TV,three o'clock,royal,broadcast|Bauble>tree,ball,glass,hang,decoration|Sleigh>Santa,reindeer,ride,bells,snow|Ice skating>rink,blades,frozen,slip,glide|Gingerbread>biscuit,house,man,spice,brown|Present>gift,wrap,open,box,birthday|Sledge>snow,hill,slide,ride,toboggan|Jumper>wool,knit,wear,cold,top|Robin>bird,red,breast,Batman,card|Fairy lights>tree,twinkle,string,bulbs,tangle|Christmas number one>chart,song,single,top,LadBaby|Secret Santa>gift,office,draw,anonymous,present|Boxing Day>26th,December,sales,leftovers,after|Remote control>TV,channel,button,sofa,change|New Year's Eve>midnight,countdown,fireworks,party,resolution|Christmas pudding>brandy,fire,dessert,figgy,coin|Carrot>Rudolph,orange,vegetable,snowman,nose|Snowflake>snow,cold,white,flake,unique|Candy cane>sweet,stripe,red,white,hook|Igloo>ice,house,Arctic,snow,Inuit|Penguin>bird,black,white,ice,waddle|Polar bear>white,Arctic,bear,ice,cold|Stable>Jesus,horse,barn,manger,animals|Angel>wings,halo,heaven,Gabriel,tree|Star>sky,shine,twinkle,top,Bethlehem|Pigs in blankets>sausage,bacon,wrap,dinner,pig|Trifle>custard,jelly,cream,sponge,dessert|Mulled wine>hot,spice,red,drink,cinnamon|Scrooge>Ebenezer,mean,ghosts,Dickens,humbug|Grinch>green,stole,Christmas,Whoville,mean|Pantomime>theatre,he's behind you,dame,oh no,stage|Turkey sandwich>leftovers,bread,Boxing Day,meat,lunch|Advent>December,count,calendar,weeks,candle|Christmas jumper>wool,knit,festive,wear,reindeer|Sprout>green,Brussels,vegetable,smell,small|Nutcracker>ballet,soldier,nut,crack,Tchaikovsky|Hot chocolate>drink,cocoa,warm,marshmallows,mug|Snow angel>lie,arms,wings,ground,flap`);
+const BAN_A=P(`Hangover>drink,headache,morning,alcohol,sick|Snog>kiss,lips,mouth,tongue,mistletoe|Stag do>groom,wedding,lads,party,best man|Walk of shame>morning,home,clothes,last night,embarrassed|Beer goggles>drunk,attractive,ugly,glasses,pint|Prosecco>fizz,Italian,wine,bubbles,glass|Dating app>Tinder,swipe,match,phone,date|The ex>former,partner,boyfriend,girlfriend,dumped|Office party>work,colleagues,boss,Christmas,drunk|Last orders>bell,pub,bar,final,drink|Mistletoe kiss>lips,snog,plant,hang,under|Karaoke>sing,microphone,song,bar,screen|Mother-in-law>wife,husband,mum,family,partner|Secret Santa>gift,office,draw,anonymous,present|Strip poker>cards,clothes,naked,game,lose`);
+const QUIZ={
+ fam:P(`How many reindeer pull Santa's sleigh, counting Rudolph?~Nine|Which country sends Britain the Trafalgar Square Christmas tree every year?~Norway|In The Twelve Days of Christmas, what are there eight of?~Maids a-milking|Who wrote A Christmas Carol?~Charles Dickens|What is the name of Scrooge's dead business partner?~Jacob Marley|Which Wham! song was kept off Christmas No.1 in 1984 by Band Aid?~Last Christmas|What colour are mistletoe berries?~White|Which band had the 1973 hit Merry Xmas Everybody?~Slade|In Home Alone, where are the McCallisters flying to?~Paris|What was traditionally hidden in a Christmas pudding?~A silver coin (a sixpence)|What is the Grinch's dog called?~Max|Which king gave the first royal Christmas broadcast, in 1932?~King George V|What three gifts did the wise men bring?~Gold, frankincense and myrrh|Who sang Stay Another Day, Christmas No.1 in 1994?~East 17|In The Snowman, what is the song sung as they fly?~Walking in the Air|In Finland, which city in Lapland calls itself Santa's official hometown?~Rovaniemi|Whose husband, Prince Albert, made the Christmas tree popular in Britain?~Queen Victoria's|How many sides or points does a snowflake usually have?~Six|In The Muppet Christmas Carol, who plays Bob Cratchit?~Kermit the Frog|Which red Christmas plant originally comes from Mexico?~Poinsettia|In Love Actually, what is Billy Mack's Christmas single called?~Christmas Is All Around|Which supermarket's Christmas adverts star Kevin the Carrot?~Aldi|What three things are traditionally inside a Christmas cracker?~A paper hat, a joke and a small gift|In Gavin and Stacey's 2019 Christmas special, who proposes?~Nessa proposes to Smithy|Which act had five Christmas No.1s in a row with songs about sausage rolls?~LadBaby|Which song begins "It's Christmas time, there's no need to be afraid"?~Do They Know It's Christmas?|Who played Kevin in Home Alone?~Macaulay Culkin|Marzipan is mainly made from ground what?~Almonds|What is Frozen's snowman called?~Olaf|How many gifts are given in total across all Twelve Days of Christmas?~364|On the first day of Christmas, the partridge was in a what?~A pear tree|What is the name of the Christmas Eve story poem that begins "'Twas the night before Christmas"?~A Visit from St Nicholas|Which famous chocolate tin includes "The Purple One"?~Quality Street|What date is St Stephen's Day?~26 December|In Elf, what is the name of the character played by Will Ferrell?~Buddy|Which drinks brand's lorries tell us "Holidays are coming"?~Coca-Cola|Mistletoe grows on trees. True or false: it is partly a parasite?~True|What is Santa called in France?~Père Noël|Which carol mentions "the holly and the ivy" in its title?~The Holly and the Ivy (trick question!)|In A Christmas Carol, what is Tiny Tim's surname?~Cratchit`),
+ film:P(`In Elf, what does Buddy pour on his spaghetti?~Maple syrup (plus sweets)|In The Polar Express, what is the first gift of Christmas?~A sleigh bell|Who plays the Grinch in the 2000 live-action film?~Jim Carrey|Who plays ageing rocker Billy Mack in Love Actually?~Bill Nighy|In Die Hard, what is the hero's name?~John McClane|In Arthur Christmas, what is Santa's high-tech sleigh called?~The S-1|In Miracle on 34th Street, which department store does Kris Kringle work at?~Macy's|Which Christmas film is set in the town of Whoville?~The Grinch|In It's a Wonderful Life, what happens every time a bell rings?~An angel gets his wings|What is the angel called in It's a Wonderful Life?~Clarence|In The Holiday, which two countries do the women swap homes between?~England and the USA|In Home Alone 2, which city does Kevin end up in?~New York|What kind of animal is Gromit?~A dog|In Frozen, what is Elsa's sister called?~Anna|Who plays Scrooge in The Muppet Christmas Carol?~Michael Caine|Who plays the TV boss haunted by ghosts in Scrooged?~Bill Murray|Name one of the three rules for looking after a Mogwai in Gremlins.~No bright light, no water, never feed after midnight|In The Santa Clause, what is the name of the dad who becomes Santa?~Scott Calvin|In Home Alone, what are the two burglars nicknamed?~The Wet Bandits|In Elf, which city does Buddy travel to?~New York|What does the boy build at the start of The Snowman?~A snowman (with a scarf, hat and tangerine nose)|In Love Actually, what does Mark hold up at Juliet's door?~Cue cards|In The Grinch, what does the Grinch use as a pretend reindeer?~His dog, Max|Which Wallace and Gromit film features a penguin thief?~The Wrong Trousers|In Paddington, what is Paddington's favourite food?~Marmalade sandwiches`),
+ music:P(`Who sang Driving Home for Christmas?~Chris Rea|Who sang Merry Christmas Everyone, Christmas No.1 in 1985?~Shakin' Stevens|Which band released I Wish It Could Be Christmas Everyday?~Wizzard|Who sang Mistletoe and Wine?~Cliff Richard|Which Spice Girls song was Christmas No.1 in 1996?~2 Become 1|Who sang Lonely This Christmas?~Mud|Which children's TV character had the Christmas No.1 in 2000?~Bob the Builder (Can We Fix It?)|Which rock song became Christmas No.1 in 2009 after a Facebook campaign?~Killing in the Name, by Rage Against the Machine|Who sang Step into Christmas?~Elton John|Who sang Wonderful Christmastime?~Paul McCartney|In which year was Band Aid's Do They Know It's Christmas? released?~1984|Which Slade singer yells "It's Christmas!"?~Noddy Holder|Who first recorded Santa Baby?~Eartha Kitt|Which two stars teamed up on the 2021 song Merry Christmas?~Ed Sheeran and Elton John|Whose version of White Christmas is the best-selling single of all time?~Bing Crosby|Who sang Rockin' Around the Christmas Tree, aged just 13?~Brenda Lee|Who sang All I Want for Christmas Is You?~Mariah Carey|Which carol is about a king who looks out "on the Feast of Stephen"?~Good King Wenceslas|In Jingle Bells, how many horses pull the sleigh?~One (a one-horse open sleigh)|In Frosty the Snowman, what brings Frosty to life?~An old silk hat|Which Pogues song begins "It was Christmas Eve, babe"?~Fairytale of New York|In The Twelve Days of Christmas, what are there twelve of?~Drummers drumming|On the fifth day of Christmas, five gold what?~Rings`),
+ food:P(`What are pigs in blankets?~Sausages wrapped in bacon|What is poured over a Christmas pudding and set alight?~Brandy|A chocolate Yule log is made to look like what?~A log of wood|Which country does panettone come from?~Italy|Which country does stollen come from?~Germany|Besides bread, what is the main ingredient of bread sauce?~Milk|Stilton is made from which animal's milk?~Cow's milk|On Stir-up Sunday, what do families make?~Christmas pudding|Which sauce is traditionally served with turkey?~Cranberry sauce|In which decade did Quality Street first go on sale?~The 1930s|Which nut is in the middle of a Ferrero Rocher?~A hazelnut|Brussels sprouts are named after which city?~Brussels, in Belgium|What is traditionally inside a mince pie today: meat or fruit?~Fruit (dried fruit, spice and suet)|What do you call leftover veg fried up on Boxing Day?~Bubble and squeak|What type of nuts are roasted on an open fire in the song?~Chestnuts|Gingerbread gets its colour and flavour from ginger and which syrup?~Treacle (or golden syrup)|What fruit is often stuck with cloves to make a Christmas pomander?~An orange|Which bird was the usual British Christmas dinner before turkey?~Goose|What is the white icing on a Christmas cake usually laid over?~Marzipan`),
+ world:P(`In which country did the tradition of Christmas trees in the home begin?~Germany|What do Dutch children leave in their shoes for Sinterklaas's horse?~Hay or carrots|How many Yule Lads visit children in Iceland?~13|In which country is fried chicken a popular Christmas dinner?~Japan|In Australia, which season is it at Christmas?~Summer|What is the Italian Christmas witch who brings gifts on 5 January called?~La Befana|What are the nine nights of Christmas processions in Mexico called?~Las Posadas|In Norway, what do people hide on Christmas Eve to stop witches stealing them?~Their brooms|In Spain, how many grapes do people eat at midnight on New Year's Eve?~Twelve|Which saint is Santa Claus based on?~St Nicholas|In which modern-day country was St Nicholas a bishop?~Turkey|Hogmanay is the New Year celebration of which country?~Scotland|Who sent the first commercial Christmas card in 1843?~Sir Henry Cole|A London sweet-maker invented the Christmas cracker. What was his name?~Tom Smith|Epiphany on 6 January marks the arrival of whom?~The wise men|What is Father Christmas called in Germany?~Der Weihnachtsmann|In Sweden, which saint's festival of light is celebrated on 13 December?~St Lucia|What does the X in Xmas stand for?~The Greek letter chi, the first letter of Christ|What does the word Noël come from?~The Latin for birth|At what time is the King's Christmas message shown on UK telly?~3pm`),
+ general:P(`From which date do most advent calendars start?~1 December|Which two reindeer are named after thunder and lightning?~Donner and Blitzen|Which reindeer shares its name with the Roman god of love?~Cupid|Rudolph was invented for which American shop's colouring book?~Montgomery Ward|Counting Marley, how many ghosts visit Scrooge?~Four|Holly berries are poisonous to people: true or false?~True|What is the name of Santa's wife?~Mrs Claus|Which famous Christmas ballet features the Sugar Plum Fairy?~The Nutcracker|Who composed The Nutcracker?~Tchaikovsky|What do people traditionally kiss under?~Mistletoe|What is the Christmas display of Jesus's birth called?~A nativity scene (or crib)|In the nativity story, where was baby Jesus laid?~In a manger|What do you call the period of four weeks before Christmas?~Advent|What is Boxing Day called in Ireland?~St Stephen's Day|What colour is the inside of a Terry's Chocolate Orange?~Brown (it's milk chocolate!)|How many points does the star on a Christmas card usually have?~Five|What is the name of the tinsel-covered Christmas show where a dame shouts "He's behind you"?~A pantomime|What type of tree is a traditional Christmas tree?~A fir (or spruce, or pine)|What is the name of the Christmas Eve poem that gave us Santa's reindeer names?~'Twas the Night Before Christmas|Which part of the house does Santa use to get in?~The chimney`),
+ kids:P(`What colour is Rudolph's nose?~Red|Who helps Santa make the toys?~The elves|Where does Santa live?~The North Pole|What animals pull Santa's sleigh?~Reindeer|What is a snowman's nose usually made from?~A carrot|How does Santa get into houses?~Down the chimney|What colour is the Grinch?~Green|What do you hang up on Christmas Eve for presents?~A stocking|How many days are there in December?~31|What goes on top of the Christmas tree?~A star or an angel|What does Santa say?~Ho ho ho!|What is the snowman in Frozen called?~Olaf|What shape are the doors on an advent calendar usually?~Squares (with numbers on)|What do you leave out for Santa?~A mince pie (and a carrot for Rudolph)|What is a baby reindeer called?~A calf|What colour is Santa's suit?~Red|How many points does a star usually have?~Five|Do penguins live at the North Pole or the South Pole?~The South Pole|In the Christmas story, which animal did Mary ride?~A donkey|What is the name of Santa's wife?~Mrs Claus|What is a gingerbread house made of?~Gingerbread (and sweets!)|What does a snowman wear around his neck?~A scarf|What date is Christmas Day?~25 December|What is the opposite of naughty on Santa's list?~Nice|What is a baby sheep called?~A lamb|Which red-breasted bird is on lots of Christmas cards?~A robin|How many legs does a reindeer have?~Four|What do you call frozen water that falls as white flakes?~Snow|What do elves wear on their feet in pictures?~Pointy shoes (often with bells)|What is the Grinch's dog called?~Max`),
+ adult:P(`Bucks Fizz is fizz mixed with what?~Orange juice|What is the main ingredient in a Snowball cocktail, besides lemonade?~Advocaat|Which Irish cream liqueur lives in every nan's cupboard at Christmas?~Baileys|In Love Actually, what job does Hugh Grant's character have?~Prime Minister|What is the name of the tower block in Die Hard?~Nakatomi Plaza|Which drink is made with eggs, milk, sugar and a splash of spirit?~Eggnog|Which song features The Pogues and Kirsty MacColl?~Fairytale of New York|Which spice comes in sticks and goes in mulled wine?~Cinnamon|What is the Christmas-office-party classic: a photocopier is used to copy what?~Your bottom (everyone knows someone)|In Bad Santa, what does Santa really do at the shopping centre?~Rob it|Which film stars Billy Bob Thornton as a boozy shopping-centre Santa?~Bad Santa|What is German mulled wine called?~Glühwein|Which spirit goes in a traditional hot toddy?~Whisky|In Die Hard, what does McClane write on the dead terrorist's jumper?~"Now I have a machine gun. Ho-ho-ho."|Advocaat is made from brandy, sugar and what?~Eggs|At Christmas parties, what fruit do you pass from chin to chin with no hands?~An orange|What is a Hogmanay first-footer supposed to bring?~Coal (plus shortbread or whisky)|In Bridget Jones's Diary, what does Mark Darcy wear to the Christmas buffet?~A reindeer jumper|Which "boys" choir is mentioned in Fairytale of New York?~The NYPD choir|What is the Twelve Pubs of Christmas?~A Christmas pub crawl|Which film is the most argued-about "is it a Christmas film?"~Die Hard (yes, it is)`)
+};
+const QSETS=[['fam','Mixed bag'],['film','Films & telly'],['music','Music'],['food','Food & drink'],['world','Around the world'],['general','Christmas facts'],['kids','Kids'],['adult','Grown-ups 18+']];
+const WYR={
+ fam:P(`Only eat sprouts on Christmas Day~Give up chocolate until Easter|Be an elf~Be a reindeer|Get socks every year~Get nothing at all|Open your presents at 5am~Open them after lunch|Live at the North Pole~Live on a tropical beach|Have a nose like Rudolph~Ears like an elf|Have Christmas every month~Your birthday every week|Sing every word you say~Dance everywhere you walk|Never eat turkey again~Never eat roast potatoes again|Be stuck in a snow globe~Be stuck in a gingerbread house|Have a real tree that drops needles~A fake one that never smells|Be in the Strictly final~Win Bake Off|Have a talking reindeer~A flying snowman|Watch only Christmas films all year~Hear only Christmas songs all year|Wear a Christmas jumper every day~Wear a paper hat every day|Be snowed in at home~Be snowed in at the in-laws|Have Santa's sleigh~Have Santa's workshop|Fly like Santa's sleigh~Be invisible like a sneaky elf|Do the washing up~Do the wrapping|Lose the TV remote all Christmas~Lose your phone on Christmas Day|Pull a cracker with your teeth~Pull one with your toes|Have a white Christmas~A sunny Christmas|Eat a whole Christmas pudding~Drink a pint of gravy|Have the best present~Give the best present|Be Scrooge before the ghosts~Be Tiny Tim|Spend Christmas on the Moon~Spend Christmas on a submarine|Never be cold at Christmas again~Never run out of Christmas chocolate|Have the Christmas number one~Score the winner on Boxing Day|Sneeze glitter~Hiccup bubbles|Have the Grinch over for dinner~Have the Gruffalo over for dinner|Only eat Christmas dinner for a week~Never eat Christmas dinner again|Be the fairy on top of the tree~Be the present at the bottom|Get one huge present~Get twenty tiny ones|Have a Christmas jumper that sings~One that lights up|Spend Christmas in Lapland~Spend Christmas in Australia|Have to wrap every present in newspaper~Never use Sellotape again|Know what all your presents are~Never know who gave them|Be in the school nativity again~Star in the pantomime|Have a reindeer for a pet~Have a penguin for a pet|Be stuck with tangled lights for an hour~Peel 200 sprouts|Have snow every day of December~Never see snow again|Eat cold sprouts for breakfast~Eat Christmas pudding for breakfast|Get a hamper of cheese~A hamper of chocolate|Be Rudolph~Be Frosty|Hear Last Christmas 50 times~Hear All I Want for Christmas 50 times`),
+ kids:P(`Ride Santa's sleigh~Ride a dragon|Have a pet penguin~A pet polar bear|Eat only chocolate~Eat only ice cream|Build a giant snowman~Have a huge snowball fight|Be Santa for a day~Be an elf for a week|Live in a gingerbread house~Live in an ice palace|Have a toy-making machine~A snow-making machine|Talk to reindeer~Talk to penguins|Have a magic snow globe~A magic advent calendar|Meet Father Christmas~Meet the Grinch|Have a sledge that flies~Skates that never fall|Eat a giant candy cane~A giant gingerbread man|Have a snowball that never melts~A present that never runs out|Wake up as an elf~Wake up as a polar bear|Decorate the tree~Decorate the gingerbread house`),
+ adult:P(`Kiss your boss under the mistletoe~Kiss your ex under the mistletoe|Read your partner's texts~Let them read yours|Spend Christmas with your in-laws~Spend it alone|Have a hangover on Christmas Day~On New Year's Day|Go to the office party sober~Not go at all|Have your browser history read out at dinner~Your last ten texts|Be stuck in a lift with your ex~With your mother-in-law|Only drink Baileys~Only drink sherry|Wear your Christmas jumper and nothing else~Wear a mankini to Christmas dinner|Have your karaoke filmed~Your dancing filmed|Date someone who loves Christmas a bit too much~Someone who hates it|Give a best-man speech drunk~Give it after a sleepless night|Get caught snogging the postman~Get caught reading Santa's naughty list|Never have sex again~Never have chocolate again|Have your parents hear everything~Have the neighbours see everything|Get stuck under the mistletoe with your boss~With your neighbour|Wake up next to a stranger on Boxing Day~Wake up in a skip|Drink only eggnog until New Year~Drink nothing at all|Have your Christmas card photo be your worst selfie~Your passport photo|Be the drunk one at the party~Be the one who has to drive|Turn up to a fancy party in a onesie~To a onesie party in a suit|Send a flirty text to the family group~To your boss|Spend Christmas Day in the pub~In bed|Sing karaoke sober~Dance sober|Swap partners for Christmas~Swap families for Christmas`)
+};
+const LIKELY={
+ fam:P(`fall asleep before the King's Speech|eat the last Quality Street and deny it|cry at a Christmas advert|burn the roast potatoes|wrap a present in a carrier bag|open a present early|win a Christmas quiz|go carol singing in the rain|get lost in the Boxing Day sales|still be in pyjamas at 3pm|regift a present|wear the paper hat all day|start a family argument over a board game|cheat at Monopoly|get tinsel stuck in their hair|eat a whole selection box before breakfast|build the best snowman|sing the loudest in church|forget where they hid the presents|buy their presents on Christmas Eve|put the tree up in November|leave the tree up until February|break a bauble|trip over the presents|get emotional at the nativity|beat everyone at charades|dance at the Christmas party|be first to finish their dinner|get the giggles during grace|lose the TV remote|wake everyone up at 5am|eat a sprout and pretend to like it|know every word of Fairytale of New York|forget someone's present|go back for thirds|snore through the Christmas film|do a Christmas Day swim|make the cheesiest cracker joke|still believe in Santa|be on the naughty list`),
+ adult:P(`get drunk before Christmas dinner|kiss someone under the mistletoe|get a hangover on Christmas Day|drink Baileys for breakfast|lose their phone on a night out|text an ex at Christmas|go home with someone from the office party|start dancing on a table|fall asleep in the bath|hide from the in-laws|cry after too much prosecco|sneak off to the pub on Christmas Day|forget their partner's present|get caught snogging at the party|end up on a stranger's sofa|order a kebab at 3am|send a dodgy photo to the wrong group chat|chat up a bouncer|wear the sexy elf costume|start a fight over politics at dinner`)
+};
+const NEVER={
+ fam:P(`opened a present before Christmas Day and wrapped it back up|peeked at my presents|cried at a Christmas film|fallen asleep at the dinner table|regifted a present|eaten a whole selection box in one go|pretended to like a present|forgotten to buy someone a present|been to a pantomime|sung carols door to door|broken a Christmas decoration|burnt the Christmas dinner|had Christmas dinner somewhere hot|done a Christmas Day swim|eaten Christmas pudding|built a snowman taller than me|gone sledging on a tray|stayed up to see Santa|written a letter to Santa as an adult|left the tree up past January|hidden presents and forgotten where|been in a nativity play|worn a Christmas jumper to work or school|cheated at a board game at Christmas|eaten chocolate for breakfast on Christmas Day|watched Home Alone more than five times|sent a Christmas card to someone I didn't know|been stung by holly|dropped the turkey|lost the paper hat argument`),
+ adult:P(`kissed someone under the mistletoe|got drunk at the office Christmas party|woken up hungover on Christmas Day|snogged a colleague|drunk-texted on Christmas Eve|spent Christmas with a partner's family I didn't like|lied about how much I spent on a present|gone to work still drunk from the night before|been sick after too much mulled wine|had a Christmas romance|kissed someone at midnight on New Year's Eve|hidden in the toilet at a Christmas party|forgotten someone's name I'd kissed|worn a sexy Christmas costume|walked home barefoot after a party|been chucked out of a pub at Christmas|flirted to get a free drink|dated two people over Christmas|got with an ex at Christmas|faked being ill to skip a family Christmas`)
+};
+const JOKES=P(`What do you call a man who claps at Christmas?~Santa Claps|Why did the turkey join the band?~Because it had the drumsticks|What do snowmen eat for breakfast?~Frosties|What do you call an elf who sings?~A wrapper|Why is Christmas just like a day at the office?~You do all the work and the fat guy in the suit gets all the credit|What do you get if you cross a snowman with a vampire?~Frostbite|How does a sheep say Merry Christmas?~Fleece Navidad|Why did Santa's helper see the doctor?~He had low elf-esteem|What does Santa do with fat elves?~Sends them to an elf farm|What's every parent's favourite Christmas carol?~Silent Night|What do you call a cat on the beach at Christmas?~Sandy Claws|Why are Christmas trees so bad at knitting?~They always drop their needles|What do you call Santa when he stops moving?~Santa Pause|What kind of motorbike does Santa ride?~A Holly Davidson|What do reindeer hang on their Christmas trees?~Horn-aments|Why does Santa have three gardens?~So he can ho, ho, ho|What do you call a broke Santa?~Saint Nickel-less|What's the best Christmas present?~A broken drum: you can't beat it|Who hides in the bakery at Christmas?~A mince spy|What do you call a snowman with a six-pack?~An abdominal snowman|What did one snowman say to the other?~Can you smell carrots?|What do angry mice send at Christmas?~Cross-mouse cards|Why did the Christmas tree go to the barber?~It needed a trim|What is Tarzan's favourite Christmas song?~Jungle Bells|What do you get if you eat Christmas decorations?~Tinsel-itis|Why was the snowman looking through the carrots?~He was picking his nose|What do you call a reindeer with no eyes?~No eye deer|What do you call a reindeer with no eyes and no legs?~Still no eye deer|How do you know Santa is good at karate?~He has a black belt|What do elves learn at school?~The elf-abet|Why couldn't the skeleton go to the Christmas party?~He had no body to go with|What did the stamp say to the Christmas card?~Stick with me and we'll go places|Which of Santa's reindeer has the worst manners?~Rude-olph|Where do snowmen keep their money?~In a snow bank|What do monkeys sing at Christmas?~Jungle bells, jungle bells|How did Mary and Joseph know Jesus's weight?~They had a weigh in a manger|What do you call a penguin in the desert?~Lost|Why did the gingerbread man go to the doctor?~He was feeling crummy|What does Father Christmas suffer from if he gets stuck in a chimney?~Claus-trophobia|What do you call people who are scared of Santa?~Claustrophobic`);
+const PUD={
+ fam:P(`A Christmas song|Something in a stocking|One of Santa's reindeer|A Christmas film|Something on a Christmas dinner plate|Something you hang on a tree|A chocolate in a Christmas tin|A cold place|Something red|Something that sparkles|A toy|A board game|A winter animal|A Christmas pudding ingredient|Something in a cracker|A pantomime|A carol|A snowy sport|A Christmas TV show|Something you wear in winter|A country that celebrates Christmas|A famous Santa helper|A type of biscuit|A cheese|A word that rhymes with snow|A word that rhymes with tree|A Disney film|A dessert|Something in the nativity|Something you do on Boxing Day|A type of present wrapping|A sweet|Something green|A pudding|A Bake Off bake|A football team|A pop star|A Christmas No.1 singer|A thing in the kitchen|A drink|A vegetable|Something gold|A fairy tale|A famous Brit|Something with wheels you could unwrap|A breakfast food|A thing you find in a pub|A word ending in -ing|Something that melts|A New Year's resolution`),
+ adult:P(`A cocktail|A chat-up line|A hangover cure|A pub name|Something you'd regret at the office party|A famous heartthrob|A drinking game|A spirit|Something in your handbag or pockets on a night out|A reason to leave a party early`)
+};
+const FIVE=P(`Christmas song|Christmas film|Something in a stocking|Something on Christmas dinner|Present for Dad|Present for Gran|Toy|Board game|Thing on a tree|Winter clothing|Christmas TV show|Famous Brit|Pop star|Animal|Food|Drink|Sweet or chocolate|Country|City|Boy's name|Girl's name|Job|Sport|Thing in the kitchen|Something cold|Something red|Something that sparkles|Pudding or dessert|Fictional character|Film star|Thing in a cracker|Panto character|Band|Car|Excuse for being late|Word for happy|Thing you'd find in a grotto|New Year's resolution|Thing in a cupboard|Snack`);
+const LETTERS='ABCDEFGHIJLMNOPRSTW'.split('');
+const ICON={
+ hum:'<svg viewBox="0 0 60 60"><path d="M22 10l28-6v34" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="16" cy="44" rx="9" ry="7" fill="#fff"/><ellipse cx="42" cy="38" rx="9" ry="7" fill="#fff"/><path d="M22 10v34" stroke="#fff" stroke-width="5"/><path d="M22 16l28-6" stroke="#f6c64f" stroke-width="5"/></svg>',
+ pud:'<svg viewBox="0 0 60 60"><path d="M6 34a24 22 0 0 1 48 0c0 10-11 18-24 18S6 44 6 34z" fill="#6b3b22"/><path d="M8 28c4-10 12-16 22-16s18 6 22 16c-4 3-7-1-10 3s-6-2-9 2-6-3-9 1-8-3-11 1-4-3-5-7z" fill="#fff"/><circle cx="30" cy="10" r="4" fill="#e2383f"/><circle cx="36" cy="9" r="4" fill="#e2383f"/><path d="M33 9q-6-8-14-6 6 2 14 6zM33 9q6-8 14-6-6 2-14 6z" fill="#3fbf6a"/><g fill="#2a1a00"><circle cx="18" cy="40" r="2"/><circle cx="30" cy="44" r="2"/><circle cx="42" cy="40" r="2"/></g></svg>',
+ five:'<svg viewBox="0 0 60 60"><rect x="8" y="6" width="38" height="48" rx="4" fill="#fff"/><path d="M15 18h14M15 27h20M15 36h16M15 45h12" stroke="#1d6b8c" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="40" r="13" fill="#e2383f"/><text x="44" y="46" font-size="17" font-weight="900" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif">S</text></svg>',
+ likely:'<svg viewBox="0 0 60 60"><path d="M6 28h30a5 5 0 0 1 0 10H24v4a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" fill="#f3c9a8"/><path d="M36 28h14a4 4 0 0 1 0 8H36" fill="#f3c9a8"/><rect x="2" y="26" width="10" height="24" rx="3" fill="#e2383f"/><path d="M48 14l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#f6c64f"/></svg>',
+ never:'<svg viewBox="0 0 60 60"><rect x="14" y="26" width="32" height="26" rx="10" fill="#f3c9a8"/><rect x="22" y="6" width="8" height="28" rx="4" fill="#f3c9a8"/><path d="M30 30h8M38 30h8" stroke="#d9a283" stroke-width="2"/><path d="M44 8l10 10M54 8L44 18" stroke="#e2383f" stroke-width="5" stroke-linecap="round"/></svg>',
+ joke:'<svg viewBox="0 0 60 60"><path d="M4 22l10 8-10 8zM56 22l-10 8 10 8z" fill="#e2383f"/><rect x="14" y="20" width="32" height="20" rx="6" fill="#f6c64f"/><path d="M24 20v20M36 20v20" stroke="#e2383f" stroke-width="3"/><path d="M24 46q6 6 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 10l3 5M30 6v6M46 10l-3 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ fh:'<svg viewBox="0 0 60 60"><circle cx="30" cy="38" r="16" fill="#f3c9a8"/><path d="M14 36c0-12 8-18 16-18s16 6 16 18" fill="#6b3b22"/><rect x="16" y="6" width="28" height="18" rx="4" fill="#fff" stroke="#e2383f" stroke-width="3"/><path d="M22 15h16" stroke="#0b2a21" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="40" r="2" fill="#2a1a00"/><circle cx="36" cy="40" r="2" fill="#2a1a00"/><path d="M25 47q5 4 10 0" stroke="#2a1a00" stroke-width="2" fill="none"/></svg>',
+ talk:'<svg viewBox="0 0 60 60"><path d="M8 12h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H24l-10 9v-9H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#f6c64f"/><circle cx="16" cy="26" r="3" fill="#0b2a21"/><circle cx="26" cy="26" r="3" fill="#0b2a21"/><circle cx="36" cy="26" r="3" fill="#0b2a21"/></svg>',
+ ban:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#fff"/><circle cx="30" cy="30" r="20" fill="none" stroke="#e2383f" stroke-width="7"/><path d="M16 44L44 16" stroke="#e2383f" stroke-width="7"/></svg>',
+ act:'<svg viewBox="0 0 60 60"><path d="M6 10h26v16c0 10-6 16-13 16S6 36 6 26z" fill="#fff"/><circle cx="13" cy="22" r="3" fill="#0b2a21"/><circle cx="25" cy="22" r="3" fill="#0b2a21"/><path d="M12 31q7 6 14 0" stroke="#0b2a21" stroke-width="3" fill="none"/><path d="M28 20h26v16c0 10-6 16-13 16s-13-6-13-16z" fill="#e2383f"/><circle cx="35" cy="32" r="3" fill="#fff"/><circle cx="47" cy="32" r="3" fill="#fff"/><path d="M34 44q7-6 14 0" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+ draw:'<svg viewBox="0 0 60 60"><rect x="6" y="8" width="40" height="44" rx="4" fill="#fff"/><path d="M14 40q6-14 12-4t12-10" stroke="#1d6b8c" stroke-width="3" fill="none"/><path d="M50 6l6 6-24 24-8 2 2-8z" fill="#f6c64f"/><path d="M26 30l6 6" stroke="#b88c1d" stroke-width="2"/></svg>',
+ odd:'<svg viewBox="0 0 60 60"><path d="M12 30L30 4l18 26z" fill="#3fbf6a"/><circle cx="30" cy="4" r="4" fill="#fff"/><rect x="10" y="28" width="40" height="7" rx="3" fill="#fff"/><circle cx="30" cy="44" r="13" fill="#f3c9a8"/><path d="M16 42l-6-8M44 42l6-8" stroke="#f3c9a8" stroke-width="5" stroke-linecap="round"/><path d="M24 42l4 2M36 42l-4 2" stroke="#2a1a00" stroke-width="3" stroke-linecap="round"/><path d="M25 51q5-3 10 0" stroke="#2a1a00" stroke-width="2" fill="none"/></svg>',
+ quiz:'<svg viewBox="0 0 60 60"><path d="M4 24l8 6-8 6zM56 24l-8 6 8 6z" fill="#f6c64f"/><rect x="12" y="20" width="36" height="20" rx="6" fill="#e2383f"/><path d="M22 20v20M38 20v20" stroke="#f6c64f" stroke-width="3"/><text x="30" y="36" font-size="16" font-weight="900" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif">?</text></svg>',
+ wyr:'<svg viewBox="0 0 60 60"><path d="M30 56V30" stroke="#8a5a2b" stroke-width="5"/><path d="M28 12h24l6 7-6 7H28z" fill="#e2383f"/><path d="M32 30H8l-6 7 6 7h24z" fill="#1d6b8c"/></svg>',
+ tools:'<svg viewBox="0 0 60 60"><rect x="6" y="14" width="30" height="30" rx="7" fill="#fff" transform="rotate(-10 21 29)"/><circle cx="15" cy="22" r="3" fill="#e2383f"/><circle cx="21" cy="29" r="3" fill="#e2383f"/><circle cx="27" cy="36" r="3" fill="#e2383f"/><circle cx="44" cy="38" r="14" fill="#f6c64f"/><path d="M44 30v8l6 4" stroke="#2a1a00" stroke-width="3" stroke-linecap="round" fill="none"/></svg>'
+};
+const SECTIONS=[['guess','Guessing games'],['team','Team games'],['talk','Chat and laugh'],['quiz','Quizzes and brain teasers'],['tools','Table tools']];
+const GAMES=[
+ {id:'fh',sec:'guess',h:'forehead',name:'Forehead Frenzy',ic:'fh',d:'Phone on your head. Everyone else shouts clues.',type:'round',fh:true,secs:60,packs:['xmas','film','faces','animals'],how:['Pick a pack, then hold the phone on your forehead, screen facing out.','Everyone else gives clues (no saying the word!).','Tap the green half when you get it, the red half to pass.','Most right before the bell wins. Pass the phone on.']},
+ {id:'talk',sec:'team',h:'chatterbox',name:'Chatterbox',ic:'talk',d:'Describe as many as you can in 30 seconds.',type:'round',team:true,secs:30,packs:['xmas','faces','film','food'],how:['Split into teams (Table tools → Teams). One describer per turn.','Describe the word to your team without saying it, rhyming it or spelling it.','Tap Got it or Pass. When the timer ends, your team banks the points.','Next team, next describer.']},
+ {id:'ban',sec:'team',h:'no-say',name:'No-Say Words',ic:'ban',d:'Get them guessing without the five banned words.',type:'round',team:true,secs:60,bans:true,how:['Show the card only to the describer and one player from the other team, the buzzer.','Describe the top word without saying any banned word below it.','The buzzer taps Buzz if a banned word slips out: that is minus one.','Pass skips with no penalty.']},
+ {id:'act',sec:'team',h:'mime',name:'Mime Time',ic:'act',d:'Charades with a festive twist. No talking!',type:'round',team:true,secs:60,packs:['act','film','songs'],how:['The actor reads the word and acts it out in silence.','Classic signs: fingers for number of words, tug your ear for "sounds like".','Your team shouts guesses. Tap Got it or Pass.']},
+ {id:'draw',sec:'team',h:'doodle',name:'Doodle Dash',ic:'draw',d:'Draw it on paper before the timer runs out.',type:'round',team:true,secs:60,packs:['xmas','animals','kids','brit'],how:['Grab paper and a pen.','The artist reads the word and draws it: no letters or numbers.','Team guesses. Tap Got it to see the next word.']},
+ {id:'odd',sec:'guess',h:'odd-elf',name:'Odd Elf Out',ic:'odd',d:'Everyone knows the secret word, except the imposter.',type:'odd',how:['Choose players and a pack. Pass the phone round: each person holds to peek at their card.','Everyone sees the same secret word except the imposter, who sees only the pack name.','Take turns saying one word linked to the secret. Imposter: blend in!','After two rounds, vote. If the imposter is caught, they can still win by guessing the word.']},
+ {id:'quiz',sec:'quiz',h:'quiz',name:'Cracker Quiz',ic:'quiz',d:'British Christmas trivia with team scores.',type:'quiz',how:['The quizmaster reads the question out.','Teams confer, then tap Reveal.','Tap a team to give them the point.']},
+ {id:'wyr',sec:'talk',h:'would-you-rather',name:'Tough Choices',ic:'wyr',d:'Would you rather? Everyone picks a side.',type:'wyr',how:['Read both options out.','On three, everyone points left or right.','Defend your choice. The odd one out explains themselves.']},
+ {id:'hum',sec:'team',h:'hum-bug',name:'Hum Bug',ic:'hum',d:'Hum the Christmas song. No words allowed!',type:'round',team:true,secs:60,packs:['songs'],how:['The hummer reads the song title and hums (or la-las) the tune. No words!','Teammates shout the title. Tap Got it or Pass.','Bank the points and hand over to the next team.']},
+ {id:'pud',sec:'guess',h:'pudding',name:'Pass the Pudding',ic:'pud',d:'Name one, pass the phone. Don\'t hold it at the bang!',type:'pud',how:['Read the category out and light the pudding.','Say an answer that fits, tap Pass and hand the phone on. No repeats.','The fuse is secret and the ticking speeds up. Holding the phone at the bang? You\'re out.','Last one standing wins.']},
+ {id:'five',sec:'quiz',h:'festive-five',name:'Festive Five',ic:'five',d:'A letter, five categories, one minute.',type:'five',how:['Everyone grabs paper and a pen.','A letter and five categories appear. Write an answer for each starting with that letter.','When the bell goes, read answers out. 1 point for each answer nobody else wrote.']},
+ {id:'likely',sec:'talk',h:'most-likely',name:'Who\'s Most Likely?',ic:'likely',d:'Point at the guilty party on three.',type:'deck',data:LIKELY,lead:'Read it out. On three, everyone points at who\'s most likely to…',pre:'Who\'s most likely to ',how:['Read the card out.','On three, everyone points at one person.','The person with the most fingers on them has to explain themselves.']},
+ {id:'never',sec:'talk',h:'never-have-i',name:'Never Have I Ever',ic:'never',d:'Festive confessions. Fingers down if you have!',type:'deck',data:NEVER,lead:'Everyone holds up five fingers. If you HAVE done it, put one down.',pre:'Never have I ever ',how:['Everyone holds up five fingers.','Read the card out. Anyone who has done it puts a finger down, and tells the story.','First to run out of fingers loses the round.']},
+ {id:'joke',sec:'talk',h:'cracker-jokes',name:'Cracker Jokes',ic:'joke',d:'Proper groaners. Guess the punchline first.',type:'deck',data:{fam:JOKES},lead:'Read the joke out. Anyone who guesses the punchline wins a groan.',how:['Read the question out.','Everyone guesses the punchline.','Pull the cracker to reveal it. Groaning is compulsory.']},
+ {id:'tools',sec:'tools',h:'tools',name:'Table tools',ic:'tools',d:'Scores, dice, timer, teams, Secret Santa and who goes first.',type:'tools'}
+];
+// ---------- state ----------
+const ls={get(k,d){try{const v=localStorage.getItem('xg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('xg_'+k,JSON.stringify(v))}catch(e){}}};
+const S={adult:ls.get('adult',false),teams:ls.get('teams',[{n:'Team Tinsel',s:0},{n:'Team Sprout',s:0}]),turn:ls.get('turn',0),sel:ls.get('sel',{}),secs:ls.get('secs',{}),names:ls.get('names','Mum\nDad\nGran\nAlfie\nPoppy\nUncle Rob'),seen:{}};
+const save=()=>{ls.set('teams',S.teams);ls.set('turn',S.turn);ls.set('sel',S.sel);ls.set('secs',S.secs);ls.set('names',S.names);ls.set('adult',S.adult)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app'),stage=document.getElementById('stage'),modal=document.getElementById('modal'),back=document.getElementById('back'),adultBtn=document.getElementById('adultBtn');
+const packsOK=()=>PACKS.filter(p=>p.k!=='adult'||S.adult);
+let actx=null;
+const beep=(f,d,t)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const bell=(up)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;(up?[1318,1760,2637]:[880,1108,1318]).forEach((f,i)=>{[1,2.76].forEach((m,j)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f*m;const t=t0+i*.07;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(j?.04:.14,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+(j?.25:.7));o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.8)})})}catch(e){}};
+const burst=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.createElement('div');b.className='burst';const c=['#e2383f','#f6c64f','#fff','#3fbf6a','#1d6b8c'];b.innerHTML=[...Array(46)].map(()=>{const a=Math.random()*6.283,r=120+Math.random()*260;return `<i style="background:${c[Math.floor(Math.random()*5)]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r+160}px;${Math.random()<.4?'border-radius:50%':''}"></i>`}).join('');document.body.appendChild(b);setTimeout(()=>b.remove(),1600)};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+let lock=null;const wake=async on=>{try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}};
+let tick=null;const stopTick=()=>{clearInterval(tick);tick=null};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s)};
+const draw=w=>{const seen=S.seen;return shuf(w).sort((a,b)=>(seen[a]?1:0)-(seen[b]?1:0))};
+
+// ---------- views ----------
+function home(){
+ stopTick();back.hidden=true;stage.innerHTML='';
+ app.innerHTML=`<section class="hero">
+ <div class="txt"><h2>Let the games begin</h2><p>Fifteen party games for one phone and a full living room. Pick one, read the rules out, pass it round.</p></div>
+ <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="330" cy="60" r="34" fill="#fff6d8"/>
+  <path d="M0 250 Q100 215 200 240 T400 230 V300 H0z" fill="#e9f2ef"/>
+  <path d="M0 270 Q120 250 230 268 T400 262 V300 H0z" fill="#ffffff"/>
+  <rect x="190" y="236" width="20" height="28" fill="#6b3b22"/>
+  <path d="M200 30 L270 120 H245 L290 180 H260 L310 245 H90 L140 180 H110 L155 120 H130z" fill="#1f7a4a"/>
+  <path d="M200 30 L270 120 H245 L290 180 H260 L310 245 H200z" fill="#155c37"/>
+  <path d="M150 112q50 22 100 0M128 172q72 30 144 0M108 236q92 26 184 0" stroke="#f6c64f" stroke-width="3" fill="none"/>
+  <g fill="#e2383f"><circle cx="175" cy="135" r="8"/><circle cx="240" cy="160" r="8"/><circle cx="160" cy="205" r="9"/><circle cx="255" cy="222" r="9"/><circle cx="210" cy="95" r="7"/></g>
+  <g fill="#f6c64f"><circle cx="215" cy="140" r="6"/><circle cx="195" cy="210" r="7"/><circle cx="135" cy="228" r="6"/><circle cx="185" cy="80" r="5"/></g>
+  <path d="M200 8l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1z" fill="#f6c64f"/>
+  <rect x="60" y="232" width="56" height="40" rx="3" fill="#e2383f"/><rect x="60" y="232" width="56" height="10" fill="#a51d27"/><rect x="84" y="232" width="8" height="40" fill="#f6c64f"/>
+  <rect x="290" y="240" width="46" height="34" rx="3" fill="#1d6b8c"/><rect x="309" y="240" width="8" height="34" fill="#fff"/><path d="M313 240q-14-14-18 0M313 240q14-14 18 0" stroke="#fff" stroke-width="4" fill="none"/>
+  <rect x="236" y="258" width="34" height="20" rx="3" fill="#f6c64f"/><rect x="250" y="258" width="6" height="20" fill="#e2383f"/>
+ </svg></section>
+ <p class="mode">${S.adult?'Grown-ups mode is on: cheeky packs, questions and choices are mixed in.':'Family mode. Kids packs are marked; tap Grown-ups at the top for cheeky 18+ extras.'}</p>
+ ${S.teams.some(t=>t.s)?`<div class="board" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</div>`:''}
+ ${SECTIONS.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k).map(g=>`<button class="tile" data-go="${g.id}"><span class="bb">${ICON[g.ic]}</span><span><b>${g.name}</b><small>${g.d}</small></span></button>`).join('')}</div>`).join('')}`;
+ route.set('');
+ window.scrollTo(0,0);
+}
+const G=id=>GAMES.find(g=>g.id===id);
+const route={set(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}},go(){const h=location.hash.slice(1),g=GAMES.find(x=>x.h===h);if(g)setup(g.id);else home()}};
+addEventListener('hashchange',()=>{stopTick();stage.innerHTML='';route.go()});
+function chipsFor(g){
+ const list=packsOK();
+ let sel=S.sel[g.id]||g.packs||[];sel=sel.filter(id=>list.some(p=>p.id===id));if(!sel.length)sel=[list[0].id];S.sel[g.id]=sel;
+ return `<div class="chips" id="packs">${list.map(p=>`<button class="chip ${p.k==='adult'?'adult':''}" data-pack="${p.id}" aria-pressed="${sel.includes(p.id)}">${p.n}${p.k==='adult'?' 18+':''}</button>`).join('')}</div>`;
+}
+const teamLine=()=>S.teams.length?`<div class="panel turn">Up next: <strong>${esc(S.teams[S.turn%S.teams.length].n)}</strong><button class="ghost" data-act="nextTeam">Skip to next team</button></div>`:'';
+function setup(id){
+ const g=G(id);back.hidden=false;stopTick();stage.innerHTML='';
+ route.set(g.h);
+ if(g.type==='tools')return tools();
+ if(g.type==='deck')return deckStart(id);
+ if(g.type==='pud')return pudSetup();
+ if(g.type==='five')return fiveSetup();
+ if(g.type==='quiz')return quizSetup();
+ if(g.type==='wyr')return wyrStart();
+ const secs=S.secs[g.id]||g.secs;
+ app.innerHTML=`<div class="big">${g.name}</div><ol class="how">${g.how.map(h=>`<li>${h}</li>`).join('')}</ol>
+ ${g.type==='odd'?oddOpts():''}
+ ${g.bans?`<h3>Cards</h3><p class="note">${BAN.length} festive cards${S.adult?` plus ${BAN_A.length} cheeky ones`:''}.</p>`:`<h3>Word packs</h3>${chipsFor(g)}`}
+ ${g.type==='round'?`<h3>Timer</h3><div class="chips" id="secs">${[30,45,60,90].map(s=>`<button class="chip" data-secs="${s}" aria-pressed="${s===secs}">${s} seconds</button>`).join('')}</div>`:''}
+ ${g.team?teamLine():''}
+ <button class="pri start" data-act="${g.type==='odd'?'oddGo':'go'}" data-g="${g.id}">Start</button>`;
+ window.scrollTo(0,0);
+}
+// ---------- round games ----------
+let R=null;
+function deckFor(g){
+ if(g.bans){const b=S.adult?BAN.concat(BAN_A):BAN;return draw(b)}
+ const w=[].concat(...packsOK().filter(p=>S.sel[g.id].includes(p.id)).map(p=>p.w));return draw([...new Set(w)]);
+}
+function go(id,fs){
+ const g=G(id);const secs=S.secs[g.id]||g.secs;
+ R={g,deck:deckFor(g),i:0,log:[],secs,team:g.team&&S.teams.length?S.turn%S.teams.length:-1};
+ if(g.fh&&fs){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+ wake(true);
+ let n=g.fh?5:3;
+ const who=R.team>=0?esc(S.teams[R.team].n)+', ':'';
+ const cd=()=>{stage.innerHTML=`<div class="stage"><div class="card"><p class="hint">${g.fh?'Turn the phone sideways and hold it on your forehead, screen facing out.':who+'get ready…'}</p><div class="cd">${n}</div><p class="hint">${g.fh?'Green half: got it. Red half: pass.':'Describer only: no peeking, guessers!'}</p></div><button class="ghost" data-act="toHome">Cancel</button></div>`;beep(520,.15)};
+ cd();stopTick();
+ tick=setInterval(()=>{n--;if(n>0)cd();else{stopTick();bell(true);R.end=Date.now()+secs*1000;play();tick=setInterval(timer,200)}},1000);
+}
+function cur(){if(R.i>=R.deck.length){R.deck=R.deck.concat(deckFor(R.g));}return R.deck[R.i]}
+function play(){
+ const w=cur(),g=R.g,left=(R.end-Date.now())/1000;
+ let word=w,bans='';
+ if(g.bans){const [a,b]=w.split('>');word=a;bans=`<ul class="bans"><li class="lab">Don't say</li>${b.split(',').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+ if(g.fh){
+  stage.innerHTML=`<div class="stage fh" id="st"><button class="zone zp" data-act="pass" aria-label="Pass">Pass</button><button class="zone zc" data-act="got" aria-label="Got it">Got it</button><div class="mid"><div class="clock" id="clk">${fmt(left)}</div><div class="word">${esc(word)}</div></div><button class="quit" data-act="endRound">End</button><div class="cane"><div id="cane" style="width:${left/R.secs*100}%"></div></div></div>`;
+ }else{
+  const tm=R.team>=0?`<span>${esc(S.teams[R.team].n)}</span>`:`<span>${g.name}</span>`;
+  stage.innerHTML=`<div class="stage" id="st"><div class="bar">${tm}<div class="clock" id="clk">${fmt(left)}</div><button class="ghost" data-act="endRound">End</button></div><div class="cane"><div id="cane" style="width:${left/R.secs*100}%"></div></div>
+  <div class="card"><div class="word">${esc(word)}</div>${bans}</div>
+  <div class="acts"><button class="ghost" data-act="pass">Pass</button>${g.bans?'<button class="pri" data-act="buzz">Buzz!</button>':''}<button class="okb" data-act="got">Got it</button></div></div>`;
+ }
+}
+function timer(){
+ const left=(R.end-Date.now())/1000,c=document.getElementById('clk'),cn=document.getElementById('cane');if(cn)cn.style.width=Math.max(0,left/R.secs*100)+'%';
+ if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=10)}
+ if(left<=5&&left>0&&Math.abs(left-Math.round(left))<.11)beep(660,.08,'square');
+ if(left<=0){stopTick();bell(false);buzz([200,100,200]);results()}
+}
+function mark(v){
+ if(!R)return;const w=cur();S.seen[w]=1;R.log.push({w,v});R.i++;
+ if(v>0){bell(true);buzz(40)}else beep(v<0?160:330,.15,v<0?'square':'sine');
+ play();const st=document.getElementById('st');if(st){st.classList.add(v>0?'flash-ok':'flash-no')}
+}
+function results(){
+ wake(false);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+ const sc=R.log.reduce((a,b)=>a+b.v,0),g=R.g;
+ const team=R.team>=0?S.teams[R.team]:null;
+ stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="bar"><b>Time's up!</b><button class="ghost" data-act="toHome">Games</button></div>
+ <div style="text-align:center;margin:12px 0"><div class="score">${sc}</div><div>${team?esc(team.n)+' scored':'points'}</div><p class="hint">${sc>=10?'Absolute cracker of a round!':sc>=6?'Ho ho ho, nicely done!':sc>=3?'Not bad at all.':'Bah humbug. Next time!'}</p></div>
+ <p class="note">Tap any word to fix a mistake.</p>
+ <ul class="res">${R.log.map((l,i)=>`<li><button class="${l.v>0?'g':'p'}" data-fix="${i}"><span>${esc(l.w.split('>')[0])}</span><span>${l.v>0?'Got it':l.v<0?'Buzzed −1':'Passed'}</span></button></li>`).join('')||'<li class="note">No cards played.</li>'}</ul>
+ <div class="row">${team?`<button class="pri" data-act="bank">Add ${sc} to ${esc(team.n)} and next team</button>`:`<button class="pri" data-act="again">Play again</button>`}<button class="ghost" data-act="setupAgain">Change packs</button></div></div>`;
+ if(sc>0)burst();
+}
+// ---------- odd elf out ----------
+let O=null;
+const oddOpts=()=>{const p=ls.get('oddP',5),i=ls.get('oddI',1),h=ls.get('oddH',true);return `<h3>Players</h3><div class="row">
+ <div class="step"><button data-step="oddP:-1" aria-label="Fewer players">−</button><output id="oddP">${p}</output><button data-step="oddP:1" aria-label="More players">+</button></div><span>players</span>
+ <div class="step"><button data-step="oddI:-1" aria-label="Fewer imposters">−</button><output id="oddI">${i}</output><button data-step="oddI:1" aria-label="More imposters">+</button></div><span>imposter${i>1?'s':''}</span></div>
+ <div class="row"><button class="chip" id="oddH" data-act="oddH" aria-pressed="${h}">Imposter sees the pack name</button><button class="chip" data-act="oddN" aria-pressed="${ls.get('oddN',false)}">Use our names (${names().length})</button></div>`};
+const names=()=>S.names.split('\n').map(s=>s.trim()).filter(Boolean);
+const pname=i=>O.nm?O.nm[i]:'Player '+(i+1);
+function oddGo(){
+ const nm=ls.get('oddN',false)&&names().length>=3?names():null,g=G('odd'),p=nm?nm.length:ls.get('oddP',5),n=Math.min(ls.get('oddI',1),p-2),deck=deckFor(g),word=deck[0];S.seen[word]=1;
+ const packName=packsOK().filter(x=>S.sel.odd.includes(x.id)&&x.w.includes(word)).map(x=>x.n)[0]||'';
+ const imp=shuf([...Array(p).keys()]).slice(0,n);
+ O={p,word,packName,imp,i:0,nm,hint:ls.get('oddH',true)};wake(true);oddCard();
+}
+function oddCard(){
+ if(O.i>=O.p)return oddTalk();
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>Odd Elf Out</b><button class="ghost" data-act="toHome">Quit</button></div>
+ <p style="text-align:center;font-size:20px">Pass the phone to <b>${esc(pname(O.i))}</b></p>
+ <div class="reveal" id="rv" role="button" tabindex="0">Press and hold to peek<br><small>Let go to hide it</small></div>
+ <div class="acts" style="margin-top:12px"><button class="okb" data-act="oddNext">Seen it. Next player</button></div></div>`;
+ const rv=document.getElementById('rv'),isImp=O.imp.includes(O.i);
+ const show=e=>{e.preventDefault();rv.className='reveal on'+(isImp?' imp':'');rv.innerHTML=isImp?`<b style="font-size:34px">You're the imposter!</b><span>${O.hint&&O.packName?'Pack: '+esc(O.packName):'Blend in and listen hard.'}</span>`:`<span>The secret word is</span><b class="word">${esc(O.word)}</b>`};
+ const hide=()=>{rv.className='reveal';rv.innerHTML='Press and hold to peek<br><small>Let go to hide it</small>'};
+ rv.addEventListener('pointerdown',show);rv.addEventListener('pointerup',hide);rv.addEventListener('pointerleave',hide);rv.addEventListener('pointercancel',hide);rv.addEventListener('contextmenu',e=>e.preventDefault());
+ rv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')show(e)});rv.addEventListener('keyup',hide);
+}
+function oddTalk(){
+ const first=Math.floor(Math.random()*O.p)+1;O.end=Date.now()+180000;
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>Odd Elf Out</b><div class="clock" id="clk">3:00</div><button class="ghost" data-act="toHome">Quit</button></div>
+ <div class="card"><p style="font-size:20px">Everyone's seen their card.</p><div class="word" style="font-size:clamp(30px,8vw,56px)">${esc(pname(first-1))} starts</div>
+ <p>Go round twice, one word each. Then vote on who the imposter is.</p></div>
+ <div class="acts"><button class="pri" data-act="oddReveal">Reveal the imposter</button></div></div>`;
+ stopTick();tick=setInterval(()=>{const l=(O.end-Date.now())/1000,c=document.getElementById('clk');if(c)c.textContent=fmt(l);if(l<=0){stopTick();beep(220,.6,'sawtooth')}},250);
+}
+function oddReveal(){
+ stopTick();wake(false);bell(true);setTimeout(burst,50);
+ stage.innerHTML=`<div class="stage"><div class="card"><p>The imposter${O.imp.length>1?'s were':' was'}</p><div class="word" style="color:var(--red)">${O.imp.map(i=>esc(pname(i))).join(' & ')}</div><p>The secret word was</p><div class="word" style="color:var(--gold)">${esc(O.word)}</div></div>
+ <div class="acts"><button class="ghost" data-act="toHome">Games</button><button class="pri" data-act="oddGo">New round</button></div></div>`;
+}
+// ---------- quiz ----------
+let Q=null;
+function quizSetup(){
+ const g=G('quiz');let set=(S.sel.quiz||['fam']).filter(k=>QUIZ[k]&&(k!=='adult'||S.adult));if(!set.length)set=['fam'];S.sel.quiz=set;
+ const opts=QSETS.filter(([k])=>k!=='adult'||S.adult);
+ app.innerHTML=`<div class="big">${g.name}</div><ol class="how">${g.how.map(h=>`<li>${h}</li>`).join('')}</ol>
+ <h3>Questions</h3><div class="chips" id="qsets">${opts.map(([k,n])=>`<button class="chip ${k==='adult'?'adult':''}" data-qset="${k}" aria-pressed="${set.includes(k)}">${n} (${QUIZ[k].length})</button>`).join('')}</div>
+ <p class="note">${opts.reduce((a,[k])=>a+QUIZ[k].length,0)} questions in all. Pick as many rounds as you like.</p>
+ <h3>How many?</h3><div class="chips" id="qn">${[10,20,30].map(n=>`<button class="chip" data-qn="${n}" aria-pressed="${(ls.get('qn',10))===n}">${n} questions</button>`).join('')}</div>
+ <p class="note">Scores go to the teams in Table tools → Scores.</p>
+ <button class="pri start" data-act="quizGo">Start the quiz</button>`;
+}
+function quizGo(){
+ const keys=(S.sel.quiz||['fam']).filter(k=>QUIZ[k]&&(k!=='adult'||S.adult));
+ const all=draw([].concat(...keys.map(k=>QUIZ[k])));
+ Q={list:all.slice(0,ls.get('qn',10)),i:0,shown:false};quizCard();
+}
+function quizCard(){
+ if(Q.i>=Q.list.length){stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="card"><div class="big">Final scores</div>${scoreList()}</div><div class="acts"><button class="ghost" data-act="toHome">Games</button><button class="pri" data-act="quizGo">Another round</button></div></div>`;return}
+ const [q,a]=Q.list[Q.i].split('~');
+ stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="bar"><b>Question ${Q.i+1} of ${Q.list.length}</b><button class="ghost" data-act="toHome">Quit</button></div>
+ <div class="card"><div class="q">${esc(q)}</div><div class="ans">${Q.shown?esc(a):''}</div></div>
+ ${Q.shown?`<p class="note" style="text-align:center">Who got it? Tap a team, or Next.</p><div class="acts" style="margin-bottom:10px">${S.teams.map((t,i)=>`<button class="gold" data-pt="${i}">${esc(t.n)} +1</button>`).join('')}</div><div class="acts"><button class="pri" data-act="qNext">Next question</button></div>`:`<div class="acts"><button class="pri" data-act="qShow">Reveal answer</button></div>`}</div>`;
+}
+const scoreList=()=>`<div style="width:100%;max-width:420px">${S.teams.slice().sort((a,b)=>b.s-a.s).map((t,i)=>`<div class="row" style="justify-content:space-between;font-size:22px;font-weight:900;margin-top:6px"><span>${i===0?'Winner: ':''}${esc(t.n)}</span><span style="color:var(--gold)">${t.s}</span></div>`).join('')}</div>`;
+// ---------- would you rather ----------
+let W=null;
+function wyrStart(){
+ const keys=['fam','kids'].concat(S.adult?['adult']:[]);
+ W={list:draw([].concat(...keys.map(k=>WYR[k]))),i:0};wyrCard();
+}
+function wyrCard(){
+ if(W.i>=W.list.length){W.list=draw(W.list);W.i=0}
+ const [a,b]=W.list[W.i].split('~');
+ app.innerHTML=`<div class="big">Would you rather…</div><div class="wyr"><button data-wy="0">${esc(a)}</button><p class="or">or</p><button data-wy="1">${esc(b)}</button></div>
+ <div class="row"><button class="pri start" data-act="wyrNext">Next one</button></div><p class="note">${W.list.length} dilemmas${S.adult?', grown-up ones included':''}. Tap an option to pick your side.</p>`;
+ // keep 'or' between: grid places 3 items; style tweak
+ window.scrollTo(0,0);
+}
+// ---------- deck games (most likely, never, jokes) ----------
+let D=null;
+function deckStart(id){const g=G(id);const keys=['fam','kids'].concat(S.adult?['adult']:[]).filter(k=>g.data[k]);D={g,list:draw([].concat(...keys.map(k=>g.data[k]))),i:0,shown:false};deckCard()}
+function deckCard(){
+ const g=D.g;if(D.i>=D.list.length){D.list=draw(D.list);D.i=0}
+ const [a,b]=D.list[D.i].split('~');S.seen[D.list[D.i]]=1;
+ app.innerHTML=`<div class="big">${g.name}</div><p class="hint">${g.lead}</p>
+ <div class="panel prompt"><div class="q">${g.pre?`<span class="pre">${g.pre}</span>`:''}${esc(a)}${g.pre?'?':''}</div>${b!=null?`<div class="ans">${D.shown?esc(b):''}</div>`:''}</div>
+ ${b!=null&&!D.shown?`<button class="gold start" data-act="dShow">Pull the cracker</button>`:`<button class="pri start" data-act="dNext">Next card</button>`}
+ <p class="note">${D.list.length} cards${S.adult&&g.data.adult?', grown-up ones included':''}.</p>
+ <details class="panel"><summary><b>How to play</b></summary><ol class="how">${g.how.map(h=>`<li>${h}</li>`).join('')}</ol></details>`;
+ window.scrollTo(0,0);
+}
+// ---------- pass the pudding ----------
+let PD=null;
+const pudSvg='<svg viewBox="0 0 60 60" width="150" height="150" aria-hidden="true">'+ICON.pud.slice(ICON.pud.indexOf('>')+1);
+function pudSetup(){const keys=['fam'].concat(S.adult?['adult']:[]);PD={cats:draw([].concat(...keys.map(k=>PUD[k]))),i:0};pudReady()}
+function pudReady(){
+ stopTick();wake(false);const c=PD.cats[PD.i%PD.cats.length];S.seen[c]=1;
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>Pass the Pudding</b><button class="ghost" data-act="toHome">Quit</button></div>
+ <div class="card"><p class="hint">Name…</p><div class="q" style="font-size:clamp(30px,8vw,48px)">${esc(c)}</div>
+ <p class="hint">Say one, tap Pass, hand it on. No repeats. Whoever's holding it at the bang is out.</p></div>
+ <div class="acts"><button class="ghost" data-act="pudSkip">Different category</button><button class="pri" data-act="pudGo">Light the pudding</button></div></div>`;
+}
+function pudGo(){
+ wake(true);bell(true);const dur=18000+Math.random()*32000,t0=Date.now();PD.end=t0+dur;let next=0;
+ const c=PD.cats[PD.i%PD.cats.length];
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>${esc(c)}</b><button class="ghost" data-act="pudStop">Stop</button></div>
+ <div class="card"><button class="pudbtn" id="pb" data-act="pudPass" aria-label="Pass">${pudSvg}<span>Pass!</span></button><p class="hint">The fuse is lit…</p></div></div>`;
+ stopTick();tick=setInterval(()=>{const now=Date.now(),left=PD.end-now;if(left<=0){stopTick();pudBang();return}const f=(now-t0)/dur;if(now>=next){beep(520+f*520,.05,'square');next=now+Math.max(110,650*(1-f))}},30);
+}
+function pudBang(){
+ wake(false);beep(70,.9,'sawtooth');beep(110,.7,'square');buzz([600]);burst();
+ stage.innerHTML=`<div class="stage bang"><div class="card"><div class="cd" style="color:#fff">BANG!</div><p style="font-size:22px">Whoever's holding the phone is out.</p></div>
+ <div class="acts"><button class="ghost" data-act="toHome">Games</button><button class="gold" data-act="pudNext">Next category</button></div></div>`;
+}
+// ---------- festive five ----------
+let F=null;
+function fiveSetup(){
+ const g=G('five'),secs=S.secs.five||60;
+ app.innerHTML=`<div class="big">${g.name}</div><ol class="how">${g.how.map(h=>`<li>${h}</li>`).join('')}</ol>
+ <h3>Timer</h3><div class="chips" id="secs">${[45,60,90,120].map(x=>`<button class="chip" data-fsecs="${x}" aria-pressed="${x===secs}">${fmt(x)}${x>=60?' min':' sec'}</button>`).join('')}</div>
+ <button class="pri start" data-act="fiveGo">Pick a letter</button>`;
+ window.scrollTo(0,0);
+}
+function fiveGo(){
+ const secs=S.secs.five||60;F={L:LETTERS[Math.floor(Math.random()*LETTERS.length)],cats:shuf(FIVE).slice(0,5),secs,end:Date.now()+secs*1000};
+ wake(true);bell(true);
+ stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="bar"><b>Festive Five</b><div class="clock" id="clk">${fmt(secs)}</div><button class="ghost" data-act="fiveEnd">End</button></div><div class="cane"><div id="cane" style="width:100%"></div></div>
+ <div class="card"><div class="letter">${F.L}</div><ol class="five">${F.cats.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div></div>`;
+ stopTick();tick=setInterval(()=>{const l=(F.end-Date.now())/1000,c=document.getElementById('clk'),cn=document.getElementById('cane');if(c){c.textContent=fmt(l);c.classList.toggle('low',l<=10)}if(cn)cn.style.width=Math.max(0,l/F.secs*100)+'%';if(l<=0){stopTick();fiveEnd()}},200);
+}
+function fiveEnd(){
+ stopTick();wake(false);bell(false);buzz([200,100,200]);
+ stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="bar"><b>Pens down!</b><button class="ghost" data-act="toHome">Games</button></div>
+ <div class="card"><div class="letter">${F.L}</div><ol class="five">${F.cats.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p class="hint">Read answers out. 1 point for each answer nobody else wrote. Points go on the Scores tab.</p></div>
+ <div class="acts"><button class="ghost" data-act="toTools">Scores</button><button class="pri" data-act="fiveGo">New letter</button></div></div>`;
+}
+// ---------- secret santa ----------
+let SS=null;
+function ssGo(){
+ const n=names();if(n.length<3){tool(`<p>Add at least three names in Make teams first.</p>`);return}
+ let to;do{to=shuf(n)}while(to.some((x,i)=>x===n[i]));
+ SS={n,to,i:0};ssCard();
+}
+function ssCard(){
+ if(SS.i>=SS.n.length){stage.innerHTML=`<div class="stage"><div class="card"><div class="big">All drawn!</div><p class="hint">Everyone knows who they're buying for. Keep it secret!</p></div><div class="acts"><button class="pri" data-act="ssDone">Back to tools</button></div></div>`;burst();return}
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>Secret Santa</b><button class="ghost" data-act="ssDone">Stop</button></div>
+ <p style="text-align:center;font-size:20px">Pass the phone to <b>${esc(SS.n[SS.i])}</b></p>
+ <div class="reveal" id="rv" role="button" tabindex="0">Press and hold to see<br><small>Let go to hide it</small></div>
+ <div class="acts" style="margin-top:12px"><button class="okb" data-act="ssNext">Got it. Next person</button></div></div>`;
+ hold(document.getElementById('rv'),`<span>You're buying for</span><b class="word">${esc(SS.to[SS.i])}</b>`,'Press and hold to see<br><small>Let go to hide it</small>',false);
+}
+function hold(rv,on,off,red){
+ const show=e=>{e.preventDefault();rv.className='reveal on'+(red?' imp':'');rv.innerHTML=on};
+ const hide=()=>{rv.className='reveal';rv.innerHTML=off};
+ rv.addEventListener('pointerdown',show);rv.addEventListener('pointerup',hide);rv.addEventListener('pointerleave',hide);rv.addEventListener('pointercancel',hide);rv.addEventListener('contextmenu',e=>e.preventDefault());
+ rv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')show(e)});rv.addEventListener('keyup',hide);
+}
+function tSanta(){
+ tool(`<p><b>Secret Santa draw.</b> Uses the names from Make teams (${names().length} people). Pass the phone round: each person holds to see who they're buying for. Nobody gets themselves.</p><button class="pri start" data-act="ssGo">Draw names</button>`);
+}
+// ---------- tools ----------
+let T={tab:ls.get('tab','score'),dice:2,tEnd:0,tLeft:60,tRun:false};
+function tools(){
+ back.hidden=false;
+ const tabs=[['score','Scores'],['dice','Dice'],['timer','Timer'],['teams','Make teams'],['santa','Secret Santa'],['first','Who goes first']];
+ app.innerHTML=`<div class="big">Table tools</div><div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${T.tab===k}">${n}</button>`).join('')}</div><div class="panel" id="tool"></div>`;
+ ({score:tScore,dice:tDice,timer:tTimer,teams:tTeams,santa:tSanta,first:tFirst})[T.tab]();
+ route.set('tools');
+}
+const tool=h=>{document.getElementById('tool').innerHTML=h};
+function tScore(){
+ tool(`${S.teams.map((t,i)=>`<div class="team"><input id="tn${i}" value="${esc(t.n)}" data-tn="${i}" aria-label="Team name"><button data-sc="${i}:-1" aria-label="Minus one">−</button><output>${t.s}</output><button class="gold" data-sc="${i}:1" aria-label="Plus one">+</button></div>`).join('')}
+ <div class="row"><button data-act="addTeam">Add team</button><button class="ghost" data-act="zero">Reset scores</button>${S.teams.length>1?'<button class="ghost" data-act="delTeam">Remove last team</button>':''}</div>
+ <p class="note">Chatterbox, No-Say Words, Mime Time, Doodle Dash and the quiz add their points here. Saved on this phone.</p>`);
+}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=v=>`<div class="die roll" aria-label="${v}">${[...Array(9).keys()].map(i=>`<i class="${PIPS[v].includes(i)?'v':''}"></i>`).join('')}</div>`;
+function tDice(r){
+ const vals=r||[...Array(T.dice)].map(()=>6);
+ tool(`<div class="row"><span>Dice:</span><div class="step"><button data-act="dMinus" aria-label="Fewer dice">−</button><output>${T.dice}</output><button data-act="dPlus" aria-label="More dice">+</button></div></div>
+ <div class="dice">${vals.map(die).join('')}</div>${r?`<p style="text-align:center;font-size:22px;font-weight:900">Total ${r.reduce((a,b)=>a+b,0)}</p>`:''}
+ <button class="pri start" data-act="roll">Roll</button>`);
+}
+function tTimer(){
+ const left=T.tRun?(T.tEnd-Date.now())/1000:T.tLeft;
+ tool(`<div class="chips">${[30,60,120,300].map(s=>`<button class="chip" data-tset="${s}">${fmt(s)}${s>=60?' min':' sec'}</button>`).join('')}</div>
+ <div class="tbig" id="tbig">${fmt(left)}</div>
+ <div class="acts"><button class="ghost" data-act="tReset">Reset</button><button class="pri" data-act="tToggle">${T.tRun?'Pause':'Start'}</button></div>`);
+}
+function tTeams(){
+ tool(`<label for="names"><b>Who's playing?</b> One name per line.</label><textarea id="names">${esc(S.names)}</textarea>
+ <div class="row"><span>Split into</span><div class="step"><button data-act="nMinus" aria-label="Fewer teams">−</button><output id="nt">${ls.get('nt',2)}</output><button data-act="nPlus" aria-label="More teams">+</button></div><span>teams</span></div>
+ <button class="pri start" data-act="split">Shuffle into teams</button><div id="split" style="margin-top:14px"></div><p class="note">Sample names to start; type over them with your own.</p>`);
+}
+function tFirst(){
+ tool(`<p>Uses the names from Make teams.</p><div class="pick" id="pick">?</div><button class="pri start" data-act="spin">Pick someone</button>`);
+}
+const TN=['Team Tinsel','Team Sprout','Team Bauble','Team Pudding','Team Holly','Team Cracker'];
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+ if(d.go){setup(d.go);return}
+ if(d.pack){const g=app.querySelector('[data-g]')?.dataset.g||'odd';const s=S.sel[g]||[];const i=s.indexOf(d.pack);if(i>=0){if(s.length>1)s.splice(i,1)}else s.push(d.pack);S.sel[g]=s;save();b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',s.includes(c.dataset.pack)));return}
+ if(d.secs){const g=app.querySelector('[data-g]').dataset.g;S.secs[g]=+d.secs;save();b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));return}
+ if(d.step){const [k,v]=d.step.split(':');let n=ls.get(k,k==='oddP'?5:1)+ +v;const p=ls.get('oddP',5);n=k==='oddP'?Math.max(3,Math.min(15,n)):Math.max(1,Math.min(Math.max(1,Math.floor((p-1)/2)),n));ls.set(k,n);setup('odd');return}
+ if(d.qset){const s=S.sel.quiz;const i=s.indexOf(d.qset);if(i>=0){if(s.length>1)s.splice(i,1)}else s.push(d.qset);save();quizSetup();return}
+ if(d.qn){ls.set('qn',+d.qn);quizSetup();return}
+ if(d.fix!=null){const l=R.log[+d.fix];l.v=l.v>0?0:1;results();return}
+ if(d.pt!=null){S.teams[+d.pt].s++;save();bell(true);b.textContent='+1 given';b.disabled=true;return}
+ if(d.wy!=null){b.parentNode.querySelectorAll('[data-wy]').forEach(x=>{x.style.opacity=x===b?'1':'.45';x.classList.toggle('pick',x===b)});bell(true);return}
+ if(d.tab){T.tab=d.tab;ls.set('tab',d.tab);tools();return}
+ if(d.sc){const [i,v]=d.sc.split(':');S.teams[+i].s+= +v;save();tScore();return}
+ if(d.fsecs){S.secs.five=+d.fsecs;save();fiveSetup();return}
+ if(d.tset){T.tRun=false;stopTick();T.tLeft=+d.tset;tTimer();return}
+ const a=d.act;if(!a)return;
+ const acts={
+  go:()=>go(d.g,true),again:()=>go(R.g.id,true),setupAgain:()=>{stage.innerHTML='';setup(R.g.id)},
+  got:()=>mark(1),pass:()=>mark(0),buzz:()=>mark(-1),
+  endRound:()=>{stopTick();results()},
+  bank:()=>{const sc=R.log.reduce((x,y)=>x+y.v,0);S.teams[R.team].s+=sc;S.turn=(R.team+1)%S.teams.length;save();go(R.g.id,false)},
+  nextTeam:()=>{S.turn=(S.turn+1)%S.teams.length;save();setup(app.querySelector('[data-g]').dataset.g)},
+  toHome:()=>{stopTick();wake(false);stage.innerHTML='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}home()},
+  oddGo:()=>oddGo(),oddNext:()=>{O.i++;oddCard()},oddReveal:()=>oddReveal(),
+  oddN:()=>{ls.set('oddN',!ls.get('oddN',false));setup('odd')},
+  oddH:()=>{const v=!ls.get('oddH',true);ls.set('oddH',v);b.setAttribute('aria-pressed',v)},
+  quizGo:()=>quizGo(),qShow:()=>{Q.shown=true;bell(true);quizCard()},qNext:()=>{Q.i++;Q.shown=false;quizCard()},
+  wyrNext:()=>{W.i++;wyrCard()},
+  addTeam:()=>{S.teams.push({n:TN.find(n=>!S.teams.some(t=>t.n===n))||'Team '+(S.teams.length+1),s:0});save();tScore()},
+  delTeam:()=>{S.teams.pop();S.turn=0;save();tScore()},
+  zero:()=>{S.teams.forEach(t=>t.s=0);S.turn=0;save();tScore()},
+  dMinus:()=>{T.dice=Math.max(1,T.dice-1);tDice()},dPlus:()=>{T.dice=Math.min(6,T.dice+1);tDice()},
+  roll:()=>{beep(300,.1,'triangle');tDice([...Array(T.dice)].map(()=>1+Math.floor(Math.random()*6)))},
+  tReset:()=>{T.tRun=false;stopTick();tTimer()},
+  tToggle:()=>{if(T.tRun){T.tLeft=(T.tEnd-Date.now())/1000;T.tRun=false;stopTick()}else{T.tEnd=Date.now()+T.tLeft*1000;T.tRun=true;tick=setInterval(()=>{const l=(T.tEnd-Date.now())/1000,el=document.getElementById('tbig');if(el)el.textContent=fmt(l);if(l<=0){stopTick();T.tRun=false;T.tLeft=0;bell(false);buzz([300,100,300]);if(el)tTimer()}},200)}tTimer()},
+  nMinus:()=>{ls.set('nt',Math.max(2,ls.get('nt',2)-1));document.getElementById('nt').textContent=ls.get('nt',2)},
+  nPlus:()=>{ls.set('nt',Math.min(6,ls.get('nt',2)+1));document.getElementById('nt').textContent=ls.get('nt',2)},
+  split:()=>{const names=shuf(S.names.split('\n').map(s=>s.trim()).filter(Boolean)),n=ls.get('nt',2),out=[...Array(n)].map(()=>[]);names.forEach((x,i)=>out[i%n].push(x));
+   document.getElementById('split').innerHTML=`<div class="teams-out">${out.map((t,i)=>`<div><b>${TN[i]}</b><br>${t.map(esc).join(', ')||'Nobody yet'}</div>`).join('')}</div><button class="gold start" data-act="useTeams" data-n="${n}">Use these teams on the scoreboard</button>`},
+  useTeams:()=>{S.teams=[...Array(+d.n)].map((_,i)=>({n:TN[i],s:0}));S.turn=0;save();T.tab='score';ls.set('tab','score');tools()},
+  spin:()=>{const names=S.names.split('\n').map(s=>s.trim()).filter(Boolean);const el=document.getElementById('pick');if(!names.length){el.textContent='Add names first';return}let k=0;const tot=14+Math.floor(Math.random()*names.length);const step=()=>{el.textContent=names[k%names.length];beep(400+k*20,.05,'triangle');k++;if(k<tot)setTimeout(step,60+k*12);else{bell(true);burst()}};step()},
+  dShow:()=>{D.shown=true;bell(true);deckCard()},dNext:()=>{D.i++;D.shown=false;deckCard()},
+  pudGo:()=>pudGo(),pudSkip:()=>{PD.i++;pudReady()},pudNext:()=>{PD.i++;pudReady()},pudStop:()=>pudReady(),
+  pudPass:()=>{beep(880,.06);buzz(30);const p=document.getElementById('pb');if(p){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}},
+  fiveGo:()=>fiveGo(),fiveEnd:()=>fiveEnd(),toTools:()=>{stage.innerHTML='';T.tab='score';setup('tools')},
+  ssGo:()=>ssGo(),ssNext:()=>{SS.i++;ssCard()},ssDone:()=>{stage.innerHTML='';T.tab='santa';tools()},
+  adultYes:()=>{S.adult=true;save();modal.innerHTML='';syncAdult();home()},adultNo:()=>{modal.innerHTML=''}
+ };
+ acts[a]&&acts[a]();
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.tn!=null){S.teams[+t.dataset.tn].n=t.value.slice(0,30)||'Team';save()}
+ if(t.id==='names'){S.names=t.value;save()}
+});
+document.addEventListener('keydown',e=>{if(!R||!document.getElementById('st'))return;if(e.key==='ArrowRight')mark(1);if(e.key==='ArrowLeft')mark(0)});
+back.addEventListener('click',()=>{stopTick();home()});
+const syncAdult=()=>{adultBtn.setAttribute('aria-pressed',S.adult);adultBtn.textContent=S.adult?'Grown-ups on':'Grown-ups'};
+adultBtn.addEventListener('click',()=>{
+ if(S.adult){S.adult=false;save();syncAdult();home();return}
+ modal.innerHTML=`<div class="modal"><div><h3 style="margin-top:0">Grown-ups mode (18+)</h3><p>Adds cheeky packs (After the sherry, Awkward family), saucier quiz questions and would-you-rathers. Innuendo, drinking and dating jokes; nothing explicit.</p><p>Best switched on once the kids are in bed.</p><div class="row"><button class="ghost" data-act="adultNo">Not now</button><button class="pri" data-act="adultYes">I'm 18+, turn it on</button></div></div></div>`;
+});
+// snow
+const sn=document.getElementById('snow');sn.innerHTML=[...Array(36)].map(()=>`<i style="left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s;opacity:${.2+Math.random()*.6};transform:scale(${.5+Math.random()})"></i>`).join('');
+const lc=['#e2383f','#f6c64f','#3fbf6a','#4fb3e8','#fff'];document.getElementById('lights').innerHTML=[...Array(60)].map((_,i)=>`<i style="left:${i*40+15}px;background:${lc[i%5]};box-shadow:0 0 10px ${lc[i%5]};animation-delay:-${(i*.37)%2.4}s"></i>`).join('');
+const hd=document.querySelector('header');const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'));hro.observe(hd);
+syncAdult();route.go();
+}
+</script>
+</body>
+</html>
