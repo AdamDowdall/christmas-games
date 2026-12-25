@@ -1,6 +1,6 @@
 # Christmas game night
 
-Party games for a family night in, on one phone or mirrored to the TV.
+Party games for a family night in, on one phone, on everyone's phones, or on the TV.
 
 Play: https://adamdowdall.github.io/christmas-games/
 
