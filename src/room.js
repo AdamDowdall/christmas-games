@@ -174,7 +174,7 @@ function rRev(){
  if(isB(k)||CALM.matches){rDraw();done()}else{RM.sus=true;rDraw();if(RM.nt)rCast();SFX.play('suspense');hold1(1300);setTimeout(done,950)}
 }
 function rTick(){
- if(isP())return pgTick();if(holdOn())return;if(RM&&RM.ph==='ask'&&cq().k==='tune'){const q=document.getElementById('eq');if(q&&!q.classList.contains('on')&&Date.now()>RM.tn+1500)rTune()}
+ if(isP()){pgTick();const x=RM&&isP()&&RM.ctx;if(x&&x.m){if(RM.end&&x.m.n===RM.n)x.end=RM.end;pgClock(x)}return}if(holdOn())return;if(RM&&RM.ph==='ask'&&cq().k==='tune'){const q=document.getElementById('eq');if(q&&!q.classList.contains('on')&&Date.now()>RM.tn+1500)rTune()}
  if(!RM||!['ask','type','dym','how'].includes(RM.ph))return;const {k,it}=cq(),l=RM.end-Date.now(),c=document.getElementById('clk'),s=Math.max(0,Math.ceil(l/1000));if(c)c.style.setProperty('--p',Math.max(0,Math.min(1,l/(RM.tot||l||1))));
  if(c&&c.textContent!==String(s)){c.textContent=s;c.classList.toggle('low',s<=5);if(s<=5&&s>0)SFX.play('tick',1)}
  if(l>0||RM.bz.length&&RM.ph==='ask')return;

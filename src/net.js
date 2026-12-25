@@ -31,7 +31,7 @@ async function link(code,side,onMsg,onState){
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('party-room'),iterations:100000},raw,384));
  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),room='xgames/'+[...bits.slice(32)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const seen=new Set(),other=side==='h'?'p':'h';let cs=[];
- const got=async b=>{try{const o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(!o||typeof o!=='object'||o.f!==other||seen.has(o.i))return;seen.add(o.i);if(seen.size>400)seen.delete(seen.values().next().value);onMsg(o.d||{})}catch(e){}};
+ const got=async b=>{let o;try{o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(!o||typeof o!=='object'||o.f!==other||seen.has(o.i))return;seen.add(o.i);if(seen.size>400)seen.delete(seen.values().next().value);}catch(e){return}onMsg(o.d||{})};
  const L={up:()=>cs.some(c=>c.ok),async send(d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({f:side,i:Math.random().toString(36).slice(2),d})))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);cs.forEach(x=>x.pub(`${room}/${side}`,o))},
   close(){cs.forEach(c=>c.close());cs=[];removeEventListener('online',kick);document.removeEventListener('visibilitychange',kick)}};
  const kick=()=>{if(!document.hidden)cs.forEach(c=>c.kick())};addEventListener('online',kick);document.addEventListener('visibilitychange',kick);

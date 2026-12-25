@@ -1355,7 +1355,7 @@ async function link(code,side,onMsg,onState){
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('party-room'),iterations:100000},raw,384));
  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),room='xgames/'+[...bits.slice(32)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const seen=new Set(),other=side==='h'?'p':'h';let cs=[];
- const got=async b=>{try{const o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(!o||typeof o!=='object'||o.f!==other||seen.has(o.i))return;seen.add(o.i);if(seen.size>400)seen.delete(seen.values().next().value);onMsg(o.d||{})}catch(e){}};
+ const got=async b=>{let o;try{o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(!o||typeof o!=='object'||o.f!==other||seen.has(o.i))return;seen.add(o.i);if(seen.size>400)seen.delete(seen.values().next().value);}catch(e){return}onMsg(o.d||{})};
  const L={up:()=>cs.some(c=>c.ok),async send(d){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({f:side,i:Math.random().toString(36).slice(2),d})))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);cs.forEach(x=>x.pub(`${room}/${side}`,o))},
   close(){cs.forEach(c=>c.close());cs=[];removeEventListener('online',kick);document.removeEventListener('visibilitychange',kick)}};
  const kick=()=>{if(!document.hidden)cs.forEach(c=>c.kick())};addEventListener('online',kick);document.addEventListener('visibilitychange',kick);
@@ -1867,7 +1867,7 @@ Object.assign(PG,{
  p_act:perf({id:'p_act',secs:75,words:()=>wordsOf(['gact','gfilm','gsport','act']),rule:'Charades. Act it out in silence while everyone shouts. 10 points for guessing, 5 for acting.',you:'Act out each one without a sound. Tap whoever gets it first.',them:'Watch closely and shout it out.',go:'No talking!',doing:n=>`${n} is acting`,shout:'Shout it out!'}),
  p_hum:perf({id:'p_hum',secs:75,words:()=>wordsOf(['gsongs','songs']),rule:'Hum the tune, no words. First to shout the title gets 10 points, 5 for the hummer.',you:'Hum each song. No words! Tap whoever names it first.',them:'Listen, then shout the title.',go:'Hum it, no words',doing:n=>`${n} is humming`,shout:'Name that song!'}),
  p_fh:perf({id:'p_fh',fh:1,secs:60,words:()=>wordsOf(['gfilm','gfaces','gchar','ganimals','faces']),rule:'Phone on your forehead. Everyone else gives clues. Tilt down when you get it, up to pass. 10 points each.',you:'Tap ready, then hold your phone sideways on your forehead, screen facing out. If it asks about motion, tap Allow.',them:'You\'ll see the word. Give clues without saying it.'}),
- p_ban:perf({id:'p_ban',ban:1,secs:60,words:()=>{const m=mixOf(BAN_G,BAN);return S.adult?m.concat(BAN_A):m},rule:'Describe the word without the five banned ones. Two or more slip-ups will cost you.',you:'Describe the top word. Say a banned one and someone will catch you: minus 5.',them:'One team-mate at a time guesses with eyes shut. Everyone else watches for banned words.',go:'Avoid the banned words'})
+ p_ban:perf({id:'p_ban',ban:1,secs:60,words:()=>{const m=mixOf(BAN_G,BAN);return S.adult?m.concat(BAN_A):m},rule:'Describe the word without the five banned ones. Two or more slip-ups will cost you.',you:'Describe the top word. Say a banned one and someone will catch you: minus 5.',them:'One team-mate at a time guesses with eyes shut. Everyone else watches for banned words.',go:'Avoid the banned words',doing:n=>`${n} is describing`,shout:'Shout it out!'})
 });
 // banned words: one guesser looks at their phone, the rest are referees
 {const B=PG.p_ban,b0=B.begin,h0=B.html,a0=B.act;B.rule='Describe the word without saying the five banned ones. The guesser gets 10 points, you get 5. Say a banned word and lose 5.';
@@ -2180,7 +2180,7 @@ function rRev(){
  if(isB(k)||CALM.matches){rDraw();done()}else{RM.sus=true;rDraw();if(RM.nt)rCast();SFX.play('suspense');hold1(1300);setTimeout(done,950)}
 }
 function rTick(){
- if(isP())return pgTick();if(holdOn())return;if(RM&&RM.ph==='ask'&&cq().k==='tune'){const q=document.getElementById('eq');if(q&&!q.classList.contains('on')&&Date.now()>RM.tn+1500)rTune()}
+ if(isP()){pgTick();const x=RM&&isP()&&RM.ctx;if(x&&x.m){if(RM.end&&x.m.n===RM.n)x.end=RM.end;pgClock(x)}return}if(holdOn())return;if(RM&&RM.ph==='ask'&&cq().k==='tune'){const q=document.getElementById('eq');if(q&&!q.classList.contains('on')&&Date.now()>RM.tn+1500)rTune()}
  if(!RM||!['ask','type','dym','how'].includes(RM.ph))return;const {k,it}=cq(),l=RM.end-Date.now(),c=document.getElementById('clk'),s=Math.max(0,Math.ceil(l/1000));if(c)c.style.setProperty('--p',Math.max(0,Math.min(1,l/(RM.tot||l||1))));
  if(c&&c.textContent!==String(s)){c.textContent=s;c.classList.toggle('low',s<=5);if(s<=5&&s>0)SFX.play('tick',1)}
  if(l>0||RM.bz.length&&RM.ph==='ask')return;
