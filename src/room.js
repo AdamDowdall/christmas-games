@@ -13,6 +13,25 @@ function grade(g,as){
   const at=toks(a);if(at.length>1&&gt.length>=at.length&&gt.length<=at.length+1&&(l=>at.every(w=>{const i=l.findIndex(v=>sameW(v,w));if(i<0)return false;l.splice(i,1);return true}))(gt.slice()))return {near:a}}
  return null;
 }
+// typed answers: right if the answer is in there somewhere. For pictures, the key words are enough, and a good part of it brings up "did you mean"
+const DULL=new Set('christmas xmas santa reindeer head time little big red white man people one two three down back over under up out last new old when gives'.split(' '));let PWF=null;
+function gradeQ(g,as,pic){
+ const r=grade(g,as);if(r&&r.ok)return r;
+ const ws=' '+toks(g).join(' ')+' ',gt=toks(g);
+ if(gt.length<=12&&as.some(a=>{const t=toks(a);return t.join('').length>4&&!/^\d+$/.test(t.join(''))&&gt.length-t.length<=4&&ws.includes(' '+t.join(' ')+' ')}))return {ok:true};
+ if(!pic||!gt.length)return r;
+ if(!PWF){PWF={};PL.forEach(x=>new Set(toks(x[0].split('/')[0])).forEach(w=>PWF[w]=(PWF[w]||0)+1))}
+ const alike=(v,w)=>v===w||v.length>2&&w.length>2&&(v===w+'s'||w===v+'s'||w===v+'ing'||v===w+'ing'||w===v+'d'||w===v+'ed'||v===w+'d'||v===w+'ed')||v[0]===w[0]&&Math.min(v.length,w.length)>4&&lev(v,w)<=(w.length>7?2:1);
+ const wt=w=>w.length*(DULL.has(w)?.25:(PWF[w]||1)>1?.6:1);let best=0,hint=0;
+ for(const a of as){const at=toks(a),l=gt.slice(),m=[];let ex=1;
+  at.forEach(w=>{const i=l.findIndex(v=>alike(v,w));if(i>=0){if(l[i]!==w&&l[i]+'s'!==w&&l[i]!==w+'s')ex=0;l.splice(i,1);m.push(w)}});
+  if(!m.length)continue;const sc=m.reduce((n,w)=>n+wt(w),0)/at.reduce((n,w)=>n+wt(w),0);
+  const own=m.some(w=>w.length>3&&!DULL.has(w)&&(PWF[w]||1)<2);
+  if(sc>=.5&&ex&&l.length<=2&&(own||!l.length)&&m.some(w=>w.length>4&&!DULL.has(w)))best=1;
+  if(l.filter(w=>!DULL.has(w)).length>m.length)continue;
+  if(sc>=.5&&m.some(w=>w.length>3)&&(own||!l.length)||m.length>1&&sc>=.2||sc>=.2&&own)hint=1}
+ return best?{ok:true}:r||(hint?{near:as[0]}:null);
+}
 const dymHtml=(who,a)=>`<div class="dym" role="alertdialog" aria-label="Did you mean"><p>${esc(who)}, did you mean</p><b>${esc(a)}?</b><div><button class="okb" data-r="dyes">Yes</button><button class="ghost" data-r="dno">No, retype</button></div></div>`;
 const picItem=x=>{const as=x[0].split('/');return {id:'pic:'+as[0],a:as[0],as,bg:x[1],svg:x[2],o:[Math.floor(Math.random()*9)]}};
 const picMake=n=>{const by={};[...PIC.any,...PIC.xmas].forEach(x=>by[x[0]]=x);const sn=S.seen;return draw(mixOf(PIC.any,PIC.xmas).map(x=>x[0])).sort((a,b)=>(sn[a]||0)-(sn[b]||0)||(by[b].nw||0)-(by[a].nw||0)).slice(0,n).map(k=>{const it=picItem(by[k]);S.seen[k]=1;return it})};
@@ -27,7 +46,7 @@ KIND.tiles={name:'Peel the Picture',rule:'The picture shows a well-known phrase.
  extra:it=>it.b!=null?'':`${it.bad?'<button class="ghost" data-tv="count">Count it anyway</button>':''}${covered(it)?'<button class="gold" data-tv="tile">Another tile</button>':''}`,
  rev:it=>`<div class="tva pa">${esc(it.a)}</div>${picHtml(it,1)}`};
 TVG.tiles=['tiles',10];BIG.push('tiles');
-function tilesGuess(it,g){const b=it.b,q=grade(g,it.as);if(q&&q.near){it.dy={a:q.near};SFX.play('near');return tvR()}it.b=null;if(q)return tilesWin(it,b);it.bad={g,b,w:covered(it)+1};SFX.play('wrong');if(!tileUp(it)){TV.ph='rev';it.w=1}tvR();jolt()}
+function tilesGuess(it,g){const b=it.b,q=gradeQ(g,it.as,1);if(q&&q.near){it.dy={a:q.near};SFX.play('near');return tvR()}it.b=null;if(q)return tilesWin(it,b);it.bad={g,b,w:covered(it)+1};SFX.play('wrong');if(!tileUp(it)){TV.ph='rev';it.w=1}tvR();jolt()}
 function tilesWin(it,b,w){it.dy=null;it.w=w||covered(it)+1;it.b=null;TV.giv={[b]:worth()};TV.sc[b]+=worth();TV.ph='rev';SFX.play('right');SFX.play('cheer',1.4,.3);tvR();burst()}
 // ---------- Buzzer Night: everyone on their own phone ----------
 let RM=null;
@@ -161,7 +180,7 @@ function rAns(id,v,t){
 function rBuzz(id,t){if(RM.ph!=='ask'||!isB(cq().k)||RM.out[id]||RM.bz.some(b=>b.id===id))return;RM.bz.push({id,ms:Math.min(ms(t),Date.now()-RM.t0)});if(RM.bz.length===1){const go=RM.go,n=RM.n;setTimeout(()=>{if(!RM||RM.go!==go||RM.n!==n||RM.ph!=='ask')return;const w=RM.bz.sort((a,b)=>a.ms-b.ms)[0];RM.left=Math.max(3000,RM.end-Date.now());tuneStop();RM.who=w.id;RM.ph='type';RM.end=Date.now()+25000;RM.tot=25000;SFX.play('bz'+bzOk(RM.pl[w.id]&&RM.pl[w.id].bz));slam(pn(w.id),avSvg(RM.pl[w.id]&&RM.pl[w.id].av));rDraw();rCast();if(w.id==='me')tyFocus()},pid().length<2?0:400)}}
 function rJudge(g){
  g=String(g||'').slice(0,60);const {k,it}=cq(),id=RM.who,w=worthR(k,it);if(!RM.pl[id])return rOpen();
- const q=grade(g,it.as||[it.a]);if(q&&q.near){RM.dy={a:q.near,w,left:Math.max(8000,RM.end-Date.now())};RM.ph='dym';RM.end=Date.now()+12000;RM.tot=12000;SFX.play('near');rDraw();rCast();return}if(q){rWin(id,w);return}
+ const q=gradeQ(g,it.as||[it.a],String(it.id).startsWith('pic:'));if(q&&q.near){RM.dy={a:q.near,w,left:Math.max(8000,RM.end-Date.now())};RM.ph='dym';RM.end=Date.now()+12000;RM.tot=12000;SFX.play('near');rDraw();rCast();return}if(q){rWin(id,w);return}
  if(cq().a)shS(id).x=(shS(id).x||0)+1;RM.said={g:g||'(no answer)',id,w};SFX.play('wrong');jolt();
  if(k==='tiles'||k==='slow'){if(!stepK(k,it))return rRev();stepUp(k,it);RM.left=12000;/* whoever got it wrong sits out until the next tile or clue */const o=RM.tm?mem(RM.pl[id].tm||0):[id];RM.out={};if(liveIds().some(i=>!o.includes(i)))o.forEach(i=>RM.out[i]=1)}
  else{(RM.tm?mem(RM.pl[id].tm||0):[id]).forEach(i=>RM.out[i]=1);if(liveIds().every(i=>RM.out[i]))return rRev()}

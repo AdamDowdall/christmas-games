@@ -62,7 +62,7 @@ const PG={
    return {b:`<div class="who3">${avO(m,v.e)}<b>${nmO(m,v.e)} was the odd elf</b></div>${ptext(`The word was <u class="fill">${esc(v.w)}</u>`,'sm2')}<p class="tvs">${v.c?v.ok?'Caught, but guessed the word!':'Caught, and no idea what the word was.':'Got away with it! 15 points.'}</p>`+votes(m,v.l,cn,v.v),scr:1}}},
  p_sketch:{min:2,len:[6,12],items:n=>some(SKETCHES(),n).map(w=>({w})),rule:'One artist draws on their phone. Everyone sees it live and races to type the answer.',
   begin(){RM.ink=[];RM.g={a:turnOf(),ok:[],l:[]};pgPh('draw',85,pid().filter(i=>i!==RM.g.a))},
-  act(id,a,v){const g=RM.g,w=pit().w;if(a!=='type'||RM.ph!=='draw'||id===g.a)return 'x';if(g.ok.includes(id))return;const q=grade(v,[w]);
+  act(id,a,v){const g=RM.g,w=pit().w;if(a!=='type'||RM.ph!=='draw'||id===g.a)return 'x';if(g.ok.includes(id))return;const q=gradeQ(v,[w]);
    if(q&&q.ok){won(id,Math.max(4,15-3*g.ok.length));won(g.a,4);g.ok.push(id);SFX.play('right');return}
    if(q&&q.near)return '~'+q.near;g.l=[[id,tidy(v)],...g.l].slice(0,3);SFX.play('back');return 'Not that!'},
   time(){pgPh('show')},view(){const g=RM.g;return {a:g.a,ok:g.ok,l:g.l,w:RM.ph==='show'?pit().w:0}},priv(id){return id===RM.g.a?{w:pit().w}:{}},
