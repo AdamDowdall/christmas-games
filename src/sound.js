@@ -75,6 +75,7 @@ const SFX=(()=>{
  addEventListener('pointerdown',wakeUp,{passive:true});document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend().catch(()=>{});else wakeUp()});
  let want='';
  return {play(n,...a){if(!mode)return;try{if(ctx()&&L[n])L[n](...a)}catch(e){}},
+  add(f){Object.assign(L,f({note,hiss,bell,brass,jingle,kick,M,L}))},
   music(n){want=n;try{music(n)}catch(e){}},ready:()=>{try{return ctx()}catch(e){return null}},bus:()=>out,
   get mode(){return mode},cycle(){mode=(mode+2)%3;ls.set('snd',mode);if(actx)out.gain.setTargetAtTime(mode?.9:0,actx.currentTime,.02);const w=want;music('');if(mode===2)music(w);if(mode)L.tap&&ctx()&&L.tap()}};
 })();
