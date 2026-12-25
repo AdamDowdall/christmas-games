@@ -70,7 +70,7 @@ function tvStart(id){
  if(id==='wheel')return wheel();if(id==='derby')return derbyBets();
  if(id==='grid'){const t=shuf(topics());while(t.length<5){t.push(shuf(TOPICS.map(x=>x[0]).filter(k=>!t.includes(k)&&k!=='kidz'))[0])}
   TV.grid=t.slice(0,5).map(k=>({k,n:TOPICS.find(x=>x[0]===k)[1],c:[0,1,2,3,4].map(j=>{const a=MC[k],s=Math.floor(j*a.length/5),e=Math.floor((j+1)*a.length/5);return {it:mk({q:draw(a.slice(s,e))[0],k}),done:false}})}));TV.ph='board';return tvR()}
- if(id==='night'){const n=len?{mc:6,emoji:5,before:5,fact:5,slow:3,near:3,tune:4}:{mc:4,emoji:3,before:3,fact:3,slow:1,near:0,tune:2};
+ if(id==='night'){const n=len?{mc:6,emoji:5,before:5,fact:5,slow:3,near:3,tune:4,tiles:3}:{mc:4,emoji:3,before:3,fact:3,slow:1,near:0,tune:2,tiles:2};
   TV.rounds=['mc',...shuf(BIG.slice(1))].filter(k=>n[k]).map(k=>({k,items:KIND[k].make(n[k])}));
   const used=TV.rounds[0].items.map(x=>x.id);TV.rounds.push({k:'mc',x2:true,items:mcItems(40).filter(x=>!used.includes(x.id)).slice(0,3)})}
  else{const [k,n]=TVG[id];TV.rounds=[{k,items:KIND[k].make(len?n:Math.ceil(n/2))}]}
@@ -98,15 +98,15 @@ function tvR(){
  if(ph==='ask'){
   S.seen[it.id]=1;
   if(r.k==='sketch'&&it.s)return skDraw(it,no);
-  const own=K.own&&r.k==='list',t=tvT(),timed=K.timed&&t;
-  frame(`${no}<span class="sp"></span>${timed?`<div class="clock" id="clk">${t}</div>`:''}`,K.ask(it),`${own?pills(i=>i===TV.act):''}${K.extra?K.extra(it):''}${r.k==='sketch'?'<button class="pri" data-tv="skgo">I\'ve got it, start drawing</button>':`<button class="${K.extra&&r.k!=='list'?'pri':'okb'}" data-tv="rev">${own?'Show the rest':'Reveal'}</button>`}`);
-  if(r.k==='sketch')peek(it);
+  const own=K.own&&r.k!=='sketch',t=tvT(),timed=K.timed&&t;
+  frame(`${no}<span class="sp"></span>${timed?`<div class="clock" id="clk">${t}</div>`:''}`,K.ask(it),`${own?pills(i=>r.k==='tiles'?i===it.b:i===TV.act):''}${K.extra?K.extra(it):''}${r.k==='sketch'?'<button class="pri" data-tv="skgo">I\'ve got it, start drawing</button>':`<button class="${K.extra&&r.k!=='list'?'pri':'okb'}" data-tv="rev">${r.k==='tiles'?'Give up':own?'Show the rest':'Reveal'}</button>`}`);
+  if(r.k==='sketch')peek(it);if(r.k==='tiles'&&it.b!=null)tyFocus();
   if(timed)tvClock(t,()=>{const m=document.getElementById('tvm');if(m){const u=document.createElement('div');u.className='upb';u.textContent=K.up;m.appendChild(u)}});
   return;
  }
  // reveal
  save();const last=!TV.cell&&TV.i>=r.items.length-1,lastR=TV.ri>=TV.rounds.length-1;
- frame(`${no}<span class="sp"></span>${r.k==='list'?'':`<span class="got">Tap who got it: +${worth()}</span>`}`,K.rev(it),`${pills(i=>TV.giv[i])}<button class="pri" data-tv="next">${TV.cell?'Board':last?(lastR?'Final scores':'Scores'):'Next'}</button>`,'rv');
+ frame(`${no}<span class="sp"></span>${r.k==='list'?'':r.k==='tiles'?'':`<span class="got">Tap who got it: +${worth()}</span>`}`,K.rev(it),`${pills(i=>TV.giv[i])}<button class="pri" data-tv="next">${TV.cell?'Board':last?(lastR?'Final scores':'Scores'):'Next'}</button>`,'rv');
 }
 function tvClock(t,done){const end=Date.now()+t*1000;let lastS=t;tvTick=setInterval(()=>{const l=(end-Date.now())/1000,c=document.getElementById('clk'),s=Math.max(0,Math.ceil(l));if(!c){clearInterval(tvTick);return}if(s!==lastS){lastS=s;c.textContent=s;c.classList.toggle('low',s<=5);if(s<=5&&s>0)beep(660,.08,'square')}if(l<=0){clearInterval(tvTick);tvTick=null;bell(false);done()}},100)}
 const bars=()=>{const mx=Math.max(1,...TV.sc);return `<div class="bars">${S.teams.map((t,i)=>({n:t.n,s:TV.sc[i]})).sort((a,b)=>b.s-a.s).map((t,i)=>`<div class="br"><span>${esc(t.n)}</span><div style="width:${8+Math.max(0,t.s)/mx*52}%;background:${TC[i%4]};color:${i%4===2?'#2a1a00':'#fff'}">${t.s}</div></div>`).join('')}</div>`};
@@ -118,12 +118,13 @@ function tvEnd(){
 }
 function tvAct(a,b){
  if(!TV&&a!=='quit')return;const it=TV&&TV.rounds&&(TV.cell||TV.rounds.length)?item():null;
- ({quit(){tvStop();TV=null;sess(false);wake(false);stage.innerHTML='';home()},
+ ({quit(){roomClose();tvStop();TV=null;sess(false);wake(false);stage.innerHTML='';home()},
   play(){TV.ph='ask';TV.giv={};tvR()},
   rev(){tuneStop();TV.ph='rev';bell(true);tvR();if(rd().k==='sketch'||rd().k==='tune')burst()},
   clue(){it.n++;beep(300+it.n*80,.15,'triangle');tvR()},
   strike(){it.st++;beep(140,.35,'sawtooth');if(it.st>=3){it.st=0;TV.act=(TV.act+1)%S.teams.length}tvR();const m=document.querySelector('.tv .xs');if(m)m.classList.add('sh')},
   tune(){tunePlay(it.t)},
+  tile(){it.bad=null;tileUp(it);tvR()},count(){const x=it.bad;if(x)tilesWin(it,x.b,x.w)},
   skgo(){it.s=1;tvR()},
   next(){TV.giv={};
    if(TV.cell){TV.cell.ref.done=true;TV.cell=null;TV.act=(TV.act+1)%S.teams.length;TV.ph='board';return tvR()}

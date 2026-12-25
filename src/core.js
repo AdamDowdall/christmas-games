@@ -18,11 +18,11 @@ const draw=w=>{const seen=S.seen;return shuf(w).sort((a,b)=>(seen[a]?1:0)-(seen[
 
 // ---------- views ----------
 let CUR='';let FIL=ls.get('fil','all');
-const tile=g=>`<button class="tile c-${g.c} ${g.id==='night'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Phone only</em>':''}</button>`;
+const tile=g=>`<button class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Phone only</em>':''}</button>`;
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
  const secs=SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='phone'?k!=='tv':true);
- app.innerHTML=`<section class="hero"><h2>What are we playing?</h2><div class="cta"><button class="gold" data-act="surprise">Surprise me</button><button class="cream" data-act="tvHelp">${ICON.tv}<span>Use the telly</span></button></div></section>
+ app.innerHTML=`<section class="hero"><h2>What are we playing?</h2><div class="cta"><button class="gold" data-act="surprise">Surprise me</button><button class="pri" data-r="joinv">Join a game</button><button class="cream" data-act="tvHelp">${ICON.tv}<span>Use the telly</span></button></div></section>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
  <div class="seg" role="group" aria-label="Show">${[['all','All games'],['tv','On the telly'],['phone','On the phone']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
  ${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k).map(tile).join('')}</div>`).join('')}
@@ -31,8 +31,8 @@ function home(){
  window.scrollTo(0,0);
 }
 const G=id=>GAMES.find(g=>g.id===id);
-const route={set(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}},go(){const h=location.hash.slice(1),g=GAMES.find(x=>x.h===h);if(h==='tv')tvHelp();else if(g)setup(g.id);else home()}};
-addEventListener('hashchange',()=>{stopTick();tvStop();TV=null;stage.innerHTML='';route.go()});
+const route={set(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}},go(){const h=location.hash.slice(1),g=GAMES.find(x=>x.h===h);if(/^join(-|$)/.test(h))joinView(h.slice(5).toUpperCase().replace(/[^A-Z]/g,'').slice(0,5));else if(h==='tv')tvHelp();else if(g)setup(g.id);else home()}};
+addEventListener('hashchange',()=>{roomClose();leave();stopTick();tvStop();TV=null;stage.innerHTML='';route.go()});
 function chipsFor(g){
  const list=packsOK();
  let sel=S.sel[g.id]||g.packs||[];sel=sel.filter(id=>list.some(p=>p.id===id));if(!sel.length)sel=[list[0].id];S.sel[g.id]=sel;
@@ -41,9 +41,9 @@ function chipsFor(g){
 }
 const teamLine=()=>S.teams.length?`<div class="panel turn">Up next: <strong>${esc(S.teams[S.turn%S.teams.length].n)}</strong><button class="ghost" data-act="nextTeam">Skip to next team</button></div>`:'';
 function setup(id){
- const g=G(id);CUR=id;back.hidden=false;stopTick();tvStop();TV=null;stage.innerHTML='';
+ const g=G(id);CUR=id;back.hidden=false;stopTick();roomClose();leave();tvStop();TV=null;stage.innerHTML='';
  route.set(g.h);
- if(g.type==='tv')return tvSetup(id);
+ if(g.type==='tv')return id==='room'?roomSetup():tvSetup(id);
  if(g.type==='tools')return tools();
  if(g.type==='deck')return deckStart(id);
  if(g.type==='pud')return pudSetup();
@@ -372,7 +372,7 @@ document.addEventListener('click',e=>{
  if(d.cell){const [i,j]=d.cell.split(':').map(Number),x=TV.grid[i].c[j];TV.cell={it:x.it,v:j+1,ref:x};TV.giv={};TV.ph='ask';beep(440,.12,'triangle');tvR();return}
  if(d.lane&&TV&&TV.ph==='bets'){TV.bet[TV.act]=+d.lane;beep(500,.1,'triangle');const n=TV.bet.indexOf(-1);if(n>=0)TV.act=n;derbyView();return}
  if(d.lot){const it=item(),i=+d.lot;if(it.o[i]!=null){TV.sc[it.o[i]]--;delete it.o[i]}else{it.o[i]=TV.act;TV.sc[TV.act]++;bell(true)}tvR();if(Object.keys(it.o).length===it.a.length){burst();tvAct('rev')}return}
- if(d.tp){const i=+d.tp;if(TV.ph==='ask'){TV.act=i;tvR();return}if(TV.ph==='bets'){TV.act=i;TV.bet[i]=-1;derbyView();return}if(TV.ph!=='rev'||rd().k==='list')return;const w=worth();if(TV.giv[i]){TV.sc[i]-=TV.giv[i];delete TV.giv[i];beep(250,.1)}else{TV.giv[i]=w;TV.sc[i]+=w;bell(true)}b.classList.toggle('on',!!TV.giv[i]);b.setAttribute('aria-pressed',!!TV.giv[i]);b.querySelector('b').textContent=TV.sc[i];return}
+ if(d.tp){const i=+d.tp;if(TV.ph==='ask'){if(rd().k==='tiles'){const it=item();it.bad=it.dy=null;it.b=it.b===i?null:i;beep(880,.2,'square');tvR();return}TV.act=i;tvR();return}if(TV.ph==='bets'){TV.act=i;TV.bet[i]=-1;derbyView();return}if(TV.ph!=='rev'||rd().k==='list')return;const w=worth();if(TV.giv[i]){TV.sc[i]-=TV.giv[i];delete TV.giv[i];beep(250,.1)}else{TV.giv[i]=w;TV.sc[i]+=w;bell(true)}b.classList.toggle('on',!!TV.giv[i]);b.setAttribute('aria-pressed',!!TV.giv[i]);b.querySelector('b').textContent=TV.sc[i];return}
  if(d.sw){SK.c=d.sw;b.parentNode.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));return}
  if(d.skc){if(d.skc==='done')skDone();else{if(d.skc==='undo')SK.st.pop();else SK.st=[];skPaint()}return}
  if(d.pack){const g=app.querySelector('[data-g]')?.dataset.g||'odd';const s=S.sel[g]||[];const i=s.indexOf(d.pack);if(i>=0){if(s.length>1)s.splice(i,1)}else s.push(d.pack);S.sel[g]=s;save();document.querySelectorAll('#packs .chip').forEach(c=>c.setAttribute('aria-pressed',s.includes(c.dataset.pack)));return}
