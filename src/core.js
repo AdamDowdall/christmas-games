@@ -41,10 +41,11 @@ const toast=t=>{let e=document.getElementById('toast');if(e)e.remove();e=documen
 const enter=()=>{if(!CALM.matches)app.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})};
 let CUR='';let FIL=ls.get('fil','all');if(!['all','one','multi','tv'].includes(FIL))FIL='all';
 const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Secret screen</em>':''}</button>`;
+function heroL(t,n){return t.split(' ').map(w=>`<em>${[...w].map(c=>`<i style="--i:${n++}">${c}</i>`).join('')}</em>`).join(' ')}
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
  const secs=FIL==='multi'?[]:SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='one'?k!=='tv'&&k!=='net':true),twin=['p_elf','p_sketch','p_point'];
- app.innerHTML=`<section class="hero">${SCENE}<div class="htx"><h2><span>What are</span> <span>we playing?</span></h2></div></section>
+ app.innerHTML=`<section class="hero">${SCENE}<div class="htx"><h2 class="go" aria-label="Let the games begin!"><span aria-hidden="true">${heroL('Let the',0)}</span> <span aria-hidden="true">${heroL('games begin!',7)}</span>${[[3,18],[95,8],[88,62],[10,88],[52,-8]].map(([x,y],i)=>`<b class="tw" style="left:${x}%;top:${y}%;--i:${i}"></b>`).join('')}</h2></div></section>
  ${backIn()}<div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
  <div class="seg" role="group" aria-label="Show">${[['all','All'],['multi','Everyone\'s phones'],['one','One phone'],['tv','Telly']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
