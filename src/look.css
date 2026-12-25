@@ -286,3 +286,9 @@ body:has(.stage) #snow,body:has(.stage) #lights{display:none}
 .chr{touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--c)!important;color:#fff;text-shadow:0 1px 2px #000a;min-height:72px}
 @media(orientation:landscape) and (max-height:480px){.chr{min-height:48px}}
 @media(orientation:landscape) and (max-height:480px){.pg.dby:has(.chr){padding-right:150px}.pg.dby:has(.chr) .pfoot{position:absolute;right:10px;top:64px;bottom:10px;width:130px;margin:0;padding:0;display:flex}.pg.dby .chr{width:100%;height:100%;font-size:22px;white-space:normal;padding:8px}.pg.dby .tvtop{margin-right:-140px}}
+/* the ring and the character share one centre, whatever height the browser gives the button */
+.avs{align-items:start;justify-items:center}
+.avs button{position:relative;display:block;width:100%;height:0;min-width:0;padding:0 0 100%;aspect-ratio:auto;box-sizing:content-box;border:0;border-radius:50%;margin:0;line-height:0}
+.avs button::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid transparent;pointer-events:none}
+.avs button[aria-pressed=true]::after{border-color:var(--gold)}
+.avs .av{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);overflow:visible;margin:0}
