@@ -2,7 +2,7 @@
 // Everything here is safe to mirror to a telly: no secrets on screen, answers only after Reveal.
 let TV=null,tvTick=null;
 const TC=['#c8323a','#2467b8','#f2b632','#1f8f4e'];
-const topics=()=>{let t=(ls.get('topics',TOPICS.map(x=>x[0]).filter(k=>k!=='kidz'))).filter(k=>MC[k]);if(TV&&TV.id==='night'){const m=ls.get('mix','all');if(m==='xmas')t=['xmas'];if(m==='any')t=t.filter(k=>k!=='xmas')}return t.length?t:['general']};
+const topics=()=>{let t=(ls.get('topics',TOPICS.map(x=>x[0]).filter(k=>k!=='kidz'))).filter(k=>MC[k]);if(TV&&TV.id==='night'||RM&&RM.game==='room'){const m=ls.get('mix','all');if(m==='xmas')t=['xmas'];if(m==='any')t=t.filter(k=>k!=='xmas')}return t.length?t:['general']};
 const mcItems=n=>{const by=topics().map(k=>draw(MC[k]).map(q=>({q,k})));const out=[];let j=0;const ord=shuf(by);while(out.length<n&&ord.some(b=>b.length)){const b=ord[j++%ord.length];if(b.length)out.push(mk(b.shift()))}return shuf(out)};
 function mk({q,k}){const [t,...o]=q.split('~');const opts=shuf(o);return {id:q,q:t,opts,ok:opts.indexOf(o[0]),topic:TOPICS.find(x=>x[0]===k)[1]}}
 const pick=(o,n)=>draw(mixOf(o.any,o.xmas)).slice(0,n);
@@ -13,15 +13,15 @@ const KIND={
   make:mcItems,ask:it=>`<p class="tvk">${esc(it.topic)}</p><div class="tvq">${esc(it.q)}</div><div class="opts">${it.opts.map((o,i)=>opt(i,o)).join('')}</div>`,
   rev:it=>`<p class="tvk">${esc(it.topic)}</p><div class="tvq">${esc(it.q)}</div><div class="opts">${it.opts.map((o,i)=>opt(i,o,i===it.ok?'yes':'dim')).join('')}</div>`},
  emoji:{name:'Emoji Decoder',rule:'What do the pictures spell out? Shout it. First team to get it scores.',timed:true,up:'Any last guesses?',pts:1,
-  make:n=>pick(EMO,n).map(x=>{const [e,a,c]=x.split('~');return {id:x,e,a,c}}),
+  make:n=>pick(EMO,n).map(x=>{const [e,a,c]=x.split('~'),as=asOf(a);return {id:x,e,a:as[0],as,c}}),
   ask:it=>`<p class="tvk">${esc(it.c)}</p><div class="emo">${it.e}</div>`,rev:it=>`<p class="tvk">${esc(it.c)}</p><div class="emo sm">${it.e}</div><div class="tva">${esc(it.a)}</div>`},
  slow:{name:'Slow Reveal',rule:'Five clues, hardest first. Guess on clue one for 5 points, clue five for 1. One guess per team per clue.',
-  make:n=>pick(SLOW,n).map(x=>{const [a,c]=x.split('~');return {id:x,a,c:c.split('^'),n:1}}),pts:it=>6-it.n,
+  make:n=>pick(SLOW,n).map(x=>{const [a,c]=x.split('~'),as=asOf(a);return {id:x,a:as[0],as,c:c.split('^'),n:1}}),pts:it=>6-it.n,
   ask:it=>`<p class="tvk">Who, what, where or when? Worth <b>${6-it.n}</b></p><ol class="clues">${it.c.slice(0,it.n).map((c,i)=>`<li class="${i===it.n-1?'new':''}"><b>${5-i}</b>${esc(c)}</li>`).join('')}</ol>`,
   extra:it=>it.n<5?'<button class="gold" data-tv="clue">Next clue</button>':'',
   rev:it=>`<p class="tvk">Worth ${6-it.n}. It was…</p><div class="tva">${esc(it.a)}</div><p class="tvs">${esc(it.c[4])}</p>`},
  before:{name:'Before or After',rule:'Which came first? Hold up one finger or two.',timed:true,up:'Fingers up!',pts:1,
-  make:n=>{let l=draw(mixOf(EV.any,EV.xmas)).map(x=>x.split('~')),out=[];while(out.length<n){if(l.length<2)l=shuf(mixOf(EV.any,EV.xmas)).map(x=>x.split('~'));const a=l.shift(),i=l.findIndex(b=>Math.abs(b[1]-a[1])>=2);if(i<0)continue;const b=l.splice(i,1)[0];out.push({id:a.join('~'),a,b})}return out},
+  make:n=>{let l=draw(mixOf(EV.any,EV.xmas)).map(x=>x.split('~')),out=[];while(out.length<n){if(l.length<2)l=shuf(mixOf(EV.any,EV.xmas)).map(x=>x.split('~'));const a=l.shift(),gap=b=>Math.abs(b[1]-a[1]),near=l.findIndex(b=>gap(b)>=2&&gap(b)<=(Math.min(a[1],b[1])<1900?250:25)),i=near<0?l.findIndex(b=>gap(b)>=2):near;if(i<0)continue;const b=l.splice(i,1)[0];out.push({id:a.join('~'),a,b})}return out},
   ask:it=>`<div class="tvq">Which came first?</div><div class="opts two">${opt(0,it.a[0])}${opt(1,it.b[0])}</div>`,
   rev:it=>{const f=+it.a[1]<+it.b[1];return `<div class="tvq">Which came first?</div><div class="opts two">${opt(0,it.a[0]+': '+yr(+it.a[1]),f?'yes':'dim')}${opt(1,it.b[0]+': '+yr(+it.b[1]),f?'dim':'yes')}</div>`}},
  fact:{name:'Fact or Fib',rule:'Stand up for fact, sit down for fib. Move before the clock hits zero.',timed:true,up:'Freeze!',pts:1,
@@ -36,7 +36,7 @@ const KIND={
   extra:()=>'<button class="pri" data-tv="strike">Wrong!</button>',
   rev:it=>`<div class="tvq sm">${esc(it.q)}</div><div class="lot n${it.a.length>9?12:it.a.length}">${it.a.map((a,i)=>`<button disabled class="${it.o[i]!=null?'on':'miss'}">${esc(a)}</button>`).join('')}</div>`},
  tune:{name:'Tune Teaser',rule:'Listen, then shout the title. First team to name the tune scores.',pts:1,
-  make:n=>pick(TUNES,n).map(x=>{const [a,t]=x.split('~');return {id:x,a,t}}),
+  make:n=>pick(TUNES,n).map(x=>{const [a,t]=x.split('~'),as=asOf(a);return {id:x,a:as[0],as,t}}),
   ask:()=>`<div class="tvq">What's this tune?</div><div class="eq" id="eq" aria-hidden="true">${'<i></i>'.repeat(9)}</div>`,extra:()=>'<button class="gold" data-tv="tune">Play the tune</button>',
   rev:it=>`<p class="tvk">It was…</p><div class="tva">${esc(it.a)}</div>`},
  sketch:{name:'Sofa Sketch',rule:'One artist draws with a finger. Everyone else guesses. No letters or numbers.',pts:1,secs:75,own:true,

@@ -224,6 +224,8 @@ function oddReveal(){
 }
 // ---------- quiz ----------
 let Q=null;
+// phones that saved their topics before the new ones arrived: if every old topic was on, turn the new ones on too (once)
+{const t=ls.get('topics',0),N=['ktv','ads','sweet','brit','words','s20'];if(t&&!ls.get('topv',0)){if(TOPICS.every(([k])=>t.includes(k)||N.includes(k)||k==='kidz'||k==='xmas'))ls.set('topics',[...new Set([...t,...N])])}ls.set('topv',5)}
 TOPICS.forEach(([k,n])=>{if(k==='xmas')return;const id='g_'+k;QUIZ[id]=MC[k].filter(q=>!/of these/.test(q)).map(q=>q.split('~').slice(0,2).join('~'));QSETS.push([id,n,1])});
 function quizSetup(){
  const g=G('quiz');let set=(S.sel.quiz||['g_general','g_music','g_film','g_geo','fam']).filter(k=>QUIZ[k]&&(k!=='adult'||S.adult));if(!set.length)set=['fam'];S.sel.quiz=set;
