@@ -15,7 +15,7 @@ function grade(g,as){
 }
 const dymHtml=(who,a)=>`<div class="dym" role="alertdialog" aria-label="Did you mean"><p>${esc(who)}, did you mean</p><b>${esc(a)}?</b><div><button class="okb" data-r="dyes">Yes</button><button class="ghost" data-r="dno">No, retype</button></div></div>`;
 const picItem=x=>{const as=x[0].split('/');return {id:'pic:'+as[0],a:as[0],as,bg:x[1],svg:x[2],o:[Math.floor(Math.random()*9)]}};
-const picMake=n=>{const by={};[...PIC.any,...PIC.xmas].forEach(x=>by[x[0]]=x);return draw(mixOf(PIC.any,PIC.xmas).map(x=>x[0])).slice(0,n).map(k=>{const it=picItem(by[k]);S.seen[k]=1;return it})};
+const picMake=n=>{const by={};[...PIC.any,...PIC.xmas].forEach(x=>by[x[0]]=x);const sn=S.seen;return draw(mixOf(PIC.any,PIC.xmas).map(x=>x[0])).sort((a,b)=>(sn[a]||0)-(sn[b]||0)||(by[b].nw||0)-(by[a].nw||0)).slice(0,n).map(k=>{const it=picItem(by[k]);S.seen[k]=1;return it})};
 const picHtml=(it,all)=>{const nw=it.an!==it.o.length?it.o[it.o.length-1]:-1;it.an=it.o.length;return `<div class="pic ${all?'all':''}"><svg viewBox="0 0 160 90" style="background:${it.bg}" role="img" aria-label="${all?esc(it.a):'Hidden picture'}">${it.svg}</svg>${`<div class="cov">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${it.o.includes(i)?'op':all?'go':''} ${nw===i?'nw':''}" style="--i:${i}"></i>`).join('')}</div>`}</div>`};
 const covered=it=>9-it.o.length;
 const tileUp=it=>{const l=shuf([0,1,2,3,4,5,6,7,8].filter(i=>!it.o.includes(i)));if(l.length){it.o.push(l[0]);SFX.play('peel')}return l.length>0};
