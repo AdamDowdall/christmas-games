@@ -122,7 +122,7 @@
 @media(orientation:portrait),(max-height:480px){.big4 .nle{grid-template-columns:minmax(0,1fr)}.big4 .nle .nlmore{display:none}.big4 .nllog{margin:auto}}
 .nllog{container-type:inline-size;--rw:140px}.nllog li>b{font-size:min(1em,calc((100cqw - var(--rw))/(var(--c)*.6)))}.nllog .n1{--rw:162px}.big4 .nllog,.big4 .nllog .n1{--rw:calc(var(--m)*21)}
 .nlby b{font-size:min(1em,calc((100cqw - 34px)/(var(--c,8)*.62)))}
-@media(orientation:landscape) and (max-height:480px) and (max-width:760px){.pg-p_cards.win .nxv button{font-size:14px;padding:6px}.pg-p_cards.win .nxv button svg{display:none}}
+@media(orientation:landscape) and (max-height:480px) and (max-width:760px){.pg-p_cards.win .nxv button{font-size:14px;padding:6px}.pg-p_cards.win .nxv button :is(svg,.gi){display:none}}
 .nlr:has(.nlwn){overflow-x:clip}
 /* ---- surprise rounds change the cloth on the table ---- */
 .pg-p_cards.th-orange{--f1:#b2622a;--f2:#6b3110;--g2:#2a1206}.pg-p_cards.th-blue{--f1:#2f74ad;--f2:#17426f;--g2:#071a30}.pg-p_cards.th-green{--f1:#7d55a8;--f2:#472a69;--g2:#1a0d2b}.pg-p_cards.th-gold{--f1:#a5313f;--f2:#631425;--g2:#280710}.pg-p_cards.th-pink{--f1:#a83a77;--f2:#651d48;--g2:#29091c}

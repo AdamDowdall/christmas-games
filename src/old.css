@@ -19,13 +19,13 @@ main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 .hero h2{font:400 clamp(36px,8vw,56px)/1.02 "Lilita One",Nunito,sans-serif;margin:0 0 8px;color:var(--snow)}
 .hero p{margin:0;color:var(--mute);max-width:34ch}
 .hero .txt{padding:22px}
-.hero svg{width:100%;height:100%;display:block}
-@media(max-width:560px){.hero{grid-template-columns:1fr}.hero .txt{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,#061b16 45%);padding-top:60px}.hero svg{height:300px}}
+.hero :is(svg,.gi){width:100%;height:100%;display:block}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hero .txt{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,#061b16 45%);padding-top:60px}.hero :is(svg,.gi){height:300px}}
 .mode{margin:12px 0 4px;color:var(--mute);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
 .tile{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:18px;background:var(--bg2);border:1px solid #21594a;font-weight:400}
 .tile:hover{background:var(--card)}
-.tile svg{flex:none;width:54px;height:54px}
+.tile :is(svg,.gi){flex:none;width:54px;height:54px}
 .tile b{display:block;font-size:18px;line-height:1.15}
 .tile small{display:block;color:var(--mute);font-size:14px;line-height:1.3;margin-top:2px}
 h3{font:900 22px/1.15 Nunito,sans-serif;margin:20px 0 8px}
@@ -160,7 +160,7 @@ ol.five{text-align:left;font-size:22px;font-weight:700;margin:6px 0;padding-left
 .bb{position:relative;flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin-top:8px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.18),inset 6px 6px 0 rgba(255,255,255,.18)}
 .bb::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:18px;height:10px;border-radius:3px;background:linear-gradient(#f9df8c,#c79a22)}
 .bb::after{content:"";position:absolute;top:-17px;left:50%;width:10px;height:10px;margin-left:-5px;border:2px solid #c79a22;border-radius:50%;border-bottom-color:transparent}
-.bb svg{width:42px;height:42px}
+.bb :is(svg,.gi){width:42px;height:42px}
 .board{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .board span{background:var(--bg2);border:1px solid #21594a;border-radius:999px;padding:6px 14px;font-weight:700}
 .board b{color:var(--gold);margin-left:6px}
@@ -176,3 +176,4 @@ ol.five{text-align:left;font-size:22px;font-weight:700;margin:6px 0;padding-left
 @media(min-width:640px){.wyr{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}}
 .wyr button{transition:opacity .2s,transform .2s}.wyr button.pick{transform:scale(1.03);outline:4px solid var(--gold)}
 @media(prefers-reduced-motion:reduce){.lights i{animation:none}.burst{display:none}}
+.gi{display:block;flex:none;pointer-events:none;-webkit-user-drag:none}

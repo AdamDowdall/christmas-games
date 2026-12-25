@@ -281,7 +281,7 @@ function deckCard(){
 }
 // ---------- pass the pudding ----------
 let PD=null;
-const pudSvg='<svg viewBox="0 0 60 60" width="150" height="150" aria-hidden="true">'+ICON.pud.slice(ICON.pud.indexOf('>')+1);
+const pudSvg=ICON.pud.replace('width="60" height="60"','width="150" height="150"');
 function pudSetup(){const keys=['fam'].concat(S.adult?['adult']:[]);PD={cats:draw([].concat(...keys.map(k=>mixOf(PUD_G[k],PUD[k])))),i:0};pudReady()}
 function pudReady(){
  stopTick();wake(false);const c=PD.cats[PD.i%PD.cats.length];S.seen[c]=1;

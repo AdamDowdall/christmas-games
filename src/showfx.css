@@ -34,7 +34,7 @@
 .a-b .fry{background:repeating-conic-gradient(#ff5a62 0 22deg,transparent 22deg 90deg);opacity:.6;animation:fryi .3s .8s backwards,fryr 2.600s linear infinite}.a-b .fbig .bbl{animation:fpress .3s .86s ease-out}@keyframes fpress{35%{transform:translateY(5%) scale(1.06,.9)}}
 .a-f .fbx{background:#fff;animation:fzap .5s .6s backwards}@keyframes fzap{0%{opacity:0}8%{opacity:.85}22%{opacity:.05}34%{opacity:.6}100%{opacity:0}}.a-f .fbig .bbl{animation:fshk .34s .62s}@keyframes fshk{20%{transform:translate(-7%,3%)}45%{transform:translate(6%,-4%)}70%{transform:translate(-4%,2%)}}.a-f .fry{background:repeating-conic-gradient(#ffc93c 0 4deg,transparent 4deg 17deg);animation:fryi .3s .6s backwards,fryr 9s linear infinite}
 .a-z .fsw{animation:fbdr 1.700s .3s cubic-bezier(.3,.5,.3,1) backwards}.a-z .fry{animation:fryi .5s 2.100s backwards,fryr 40s linear infinite;opacity:.4}.a-z .iname .lt{animation-delay:calc(1.900s + var(--i)*40ms)}.a-z .irule{animation-delay:2.700s}
-.fxp .iico svg{filter:none}
+.fxp .iico :is(svg,.gi){filter:none}
 @media(orientation:landscape){.fxt{grid-template-columns:auto minmax(0,1fr);column-gap:calc(var(--m)*5);align-items:center;max-width:calc(var(--u)*92)}.fxt .rail{grid-column:1/-1;justify-self:center}.fxt .fbig{grid-row:2/5}.fxt .tvk{align-self:end}.fxt .irule{align-self:start}}
 /* the opening */
 .opn{display:grid;width:100%;height:100%;align-items:center;justify-items:center;grid-template-columns:minmax(0,1fr)}.opn>*{grid-area:1/1;width:100%}
