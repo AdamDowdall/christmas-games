@@ -79,14 +79,14 @@ const PG={
   view(){return {q:pit().q,h:RM.g.h,pv:RM.g.pv||''}},
   html(m,id){const v=m.v,mine=id===v.h;if(m.ph==='bomb')return {b:ptext(esc(v.q),'sm2')+(mine?`<button class="pudb" data-r="act" data-a="pass" data-v="1">${ICON.pud}<b>Pass it!</b></button>`:`<div class="who3 tall">${avO(m,v.h)}<b>${nmO(m,v.h)} has the pudding</b></div>`),s:mine?'Say an answer out loud, then tap':'No repeats!',cls:mine?'hotp':'',f:!mine&&id&&v.pv&&v.pv!==id?`<button class="ghost" data-r="act" data-a="back" data-v="1">${nmO(m,v.pv)} didn't answer!</button>`:''};
    return {b:`<div class="boom">Bang!</div><div class="who3">${avO(m,v.h)}<b>${nmO(m,v.h)} was holding it</b></div><p class="tvs">5 points to everyone else</p>`}}},
- p_derby:{min:1,len:[3,6],items:n=>Array.from({length:n},()=>({})),rule:'Back a reindeer on your phone. 15 points for the winner, 5 for second.',
+ p_derby:{min:1,len:[3,6],items:n=>Array.from({length:n},()=>({})),rule:'Back a reindeer, then tap to cheer it on. Cheering helps a little, luck does the rest. 15 points for the winner, 5 for second.',
   begin(){RM.g={v:{}};pgPh('bet',30,pid())},act(id,a,v){v=+v;if(a!=='vote'||RM.ph!=='bet'||!RUN[v])return 'x';RM.g.v[id]=v},
-  time(){const g=RM.g;if(RM.ph==='bet'){g.t=shuf([0,1,2,3,4,5]).reduce((o,i,r)=>(o[i]=Math.round((8.2+r*.55+Math.random()*.45)*100)/100,o),[]);const s=g.t.slice().sort((a,b)=>a-b);SFX.play('title');SFX.music('race');return pgPh('race',s[1]+.7,[])}
-   const o=[0,1,2,3,4,5].sort((a,b)=>g.t[a]-g.t[b]);g.o=o;for(const i in g.v)won(i,g.v[i]===o[0]?15:g.v[i]===o[1]?5:0);SFX.play('cheer',2);pgPh('show')},
-  view(){const g=RM.g;return {t:RM.ph==='bet'?0:g.t,v:RM.ph==='bet'?0:g.v,o:RM.ph==='show'?g.o:0}},
-  html(m,id,c){const v=m.v;if(m.ph==='bet')return {b:ptext('Back your reindeer','sm2')+pickL(m,id,c,'vote',RUN.map(r=>`<i class="dr">${deer(r[1])}</i><span>${esc(r[0])}</span>`),{col:RUN.map(r=>r[1]),dark:2,c:'ppl'}),scr:1};
+  time(){const g=RM.g;if(RM.ph==='bet'){g.b=shuf([0,1,2,3,4,5]).reduce((o,i,r)=>(o[i]=Math.round((9+r*.42+Math.random()*.4)*100)/100,o),[]);g.t=g.b.slice();g.ch={};const s=g.t.slice().sort((a,b)=>a-b);SFX.play('title');SFX.music('race');return pgPh('race',s[1]+.7,[])}
+   const o=[0,1,2,3,4,5].sort((a,b)=>g.t[a]-g.t[b]);g.o=o;for(const i in g.v)won(i,(g.v[i]===o[0]?15:g.v[i]===o[1]?5:0)*(derbyX()?2:1));SFX.play('cheer',2);pgPh('show')},
+  view(){const g=RM.g;return {x:derbyX(),t:RM.ph==='bet'?0:g.t,v:RM.ph==='bet'?0:g.v,o:RM.ph==='show'?g.o:0}},
+  html(m,id,c){const v=m.v;if(m.ph==='bet')return {b:ptext(v.x?'Last race: double points!':'Back your reindeer','sm2')+pickL(m,id,c,'vote',RUN.map(r=>`<i class="dr">${deer(r[1])}</i><span>${esc(r[0])}</span>`),{col:RUN.map(r=>r[1]),dark:2,c:'ppl'}),scr:1};
    const bk=i=>Object.keys(v.v).filter(j=>v.v[j]===i);
-   if(m.ph==='race')return {b:`<div class="lanes">${RUN.map(([n,k],i)=>`<div class="lane ${id&&v.v[id]===i?'mine2':''}"><span class="ln">${esc(n)}</span><span class="who">${bk(i).length?faces(m,bk(i)):''}</span><span class="run">${deer(k)}</span></div>`).join('')}</div>`,cls:'dby go',s:id&&v.v[id]!=null?`Come on, ${esc(RUN[v.v[id]][0])}!`:'They\'re off!'};
+   if(m.ph==='race')return {b:`<div class="lanes">${RUN.map(([n,k],i)=>`<div class="lane ${id&&v.v[id]===i?'mine2':''}"><span class="ln">${esc(n)}</span><span class="who">${bk(i).length?faces(m,bk(i)):''}</span><span class="run">${deer(k)}</span></div>`).join('')}</div>`,cls:'dby go',f:id&&v.v[id]!=null?`<button class="okb big5 chr" data-r="chr" style="--c:${RUN[v.v[id]][1]}">Tap to cheer!</button>`:'',s:id&&v.v[id]!=null?`Come on, ${esc(RUN[v.v[id]][0])}!`:'They\'re off!'};
    return {b:`<div class="who3 tall"><i class="dr">${deer(RUN[v.o[0]][1])}</i><b>${esc(RUN[v.o[0]][0])} wins!</b></div><div class="rl">${v.o.slice(0,3).map((r,i)=>`<div style="--i:${i}"><b>${i+1}. ${esc(RUN[r][0])}</b>${faces(m,bk(r))}</div>`).join('')}</div>`,scr:1}}},
  p_near:{min:2,len:[6,12],items:n=>some(mixOf(NEAR.any,NEAR.xmas),n).map(x=>{const [q,a]=x.split('~');return {q,a,n:numOf(a)}}).filter(x=>!isNaN(x.n)).slice(0,n),rule:'Every answer is a number. Closest gets 15 points, next closest 8, and 5 extra for spot on.',
   begin(){RM.g={v:{}};pgPh('write',50,pid())},act(id,a,v){const n=numOf(v);if(a!=='type'||RM.ph!=='write')return 'x';if(isNaN(n)||Math.abs(n)>1e12)return 'Type a number';RM.g.v[id]=n},
@@ -177,7 +177,15 @@ const pgClock=x=>{const c=document.getElementById('clk'),m=x.m,c5=document.getEl
  if(!c||!m||!m.tt)return;const l=Math.max(0,x.end-Date.now()),s=String(Math.ceil(l/1000));c.style.setProperty('--p',Math.min(1,l/m.tt));if(c.textContent!==s){c.textContent=s;c.classList.toggle('low',s<=5)}
  // time nearly up: hand in whatever has been typed
  if(l<900&&l>0&&x.auto!==m.n&&['write','five','pick'].includes(m.ph)){x.auto=m.n;const f=document.querySelector('[data-five]')||document.querySelector('[data-act2]');if(f&&[...f.querySelectorAll('input')].some(i=>i.value.trim()))f.requestSubmit()}};
-function runRace(x,m,mn){const t0=performance.now(),e=[...mn.querySelectorAll('.run')],T=m.v.t;let hf=0;const f=t=>{if(x.n!==m.n||!e[0].isConnected)return;const s=Math.max(0,(t-t0)/1000);e.forEach((r,i)=>{const q=Math.min(1,s/T[i]),p=Math.min(1,Math.max(0,q+.07*Math.sin(s*(1.1+i*.23)+i*1.7)*Math.sin(Math.PI*q)));r.style.left=`calc(${p*100}% - ${p} * var(--dw))`});if(RM&&t>hf){hf=t+115;SFX.play('hoof')}requestAnimationFrame(f)};requestAnimationFrame(f)}
+const derbyX=()=>RM.items.length>1&&RM.i===RM.items.length-1?1:0;
+// cheering: phones count their own taps and send the running total, so a lost message does no harm
+function derbyCheer(id,m){const R=RM,g=R&&R.g;if(!g||R.game!=='p_derby'||R.ph!=='race'||m.n!==R.n||g.v[id]==null||!g.b)return;
+ const s=(Date.now()-R.at)/1000,v=Math.floor(+m.v);if(!(v>0))return;g.ch[id]=Math.max(g.ch[id]||0,Math.min(v,Math.ceil(s*9)));
+ const k=g.v[id],l=Object.keys(g.v).filter(i=>g.v[i]===k&&R.pl[i]&&live(i)),a=l.reduce((z,i)=>z+(g.ch[i]||0),0)/Math.max(1,l.length);
+ if(g.t[k]>s+.5)g.t[k]=Math.max(s+.4,Math.min(g.t[k],Math.round((g.b[k]-.5*Math.min(1,a/42))*100)/100));
+ const o=g.t.slice().sort((x,y)=>x-y);R.end=Math.max(Date.now()+300,R.at+(o[1]+.9)*1000);
+ if(Date.now()-(g.cs||0)>400){g.cs=Date.now();rCast();const x=R.ctx;if(x&&x.m&&x.m.n===R.n&&x.m.v)x.m.v.t=g.t}}
+function runRace(x,m,mn){const t0=performance.now(),e=[...mn.querySelectorAll('.run')],pp=[];let hf=0,cs=0;x.cz=0;const f=t=>{if(x.n!==m.n||!e[0].isConnected)return;const s=Math.max(0,(t-t0)/1000),T=x.m&&x.m.n===m.n&&x.m.v&&x.m.v.t||m.v.t;if(t>cs&&x.cz&&x.cz!==x.cy){cs=t+500;x.cy=x.cz;if(PJ)PJ.net&&PJ.net.send({t:'chr',id:PJ.id,n:m.n,v:x.cz});else derbyCheer('me',{n:m.n,v:x.cz})}e.forEach((r,i)=>{const q=Math.min(1,s/T[i]),p0=Math.min(1,Math.max(0,q+.07*Math.sin(s*(1.1+i*.23)+i*1.7)*Math.sin(Math.PI*q))),l0=pp[i];pp[i]=l0==null?p0:q>=1?Math.min(1,l0+Math.max(.004,(1-l0)*.3)):l0+(p0-l0)*.12;const p=pp[i];r.style.left=`calc(${p*100}% - ${p} * var(--dw))`});if(RM&&t>hf){hf=t+115;SFX.play('hoof')}requestAnimationFrame(f)};requestAnimationFrame(f)}
 // ---- live drawing: small numbered pieces, so a lost one can be asked for again ----
 const inkOk=c=>c===0||Array.isArray(c)&&c.length===2&&PALET[c[0]]&&Array.isArray(c[1])&&c[1].length<=120&&c[1].length%2===0&&c[1].every(n=>Number.isFinite(n)&&Math.abs(n)<2000);
 function inkPaint(x,all){const cv=document.getElementById('ink');if(!cv||!x.ink)return;const g=cv.getContext('2d');if(all||!x.done){g.fillStyle='#fffdf7';g.fillRect(0,0,1000,750);x.done=0}

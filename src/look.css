@@ -282,3 +282,7 @@ body:has(.stage) #snow,body:has(.stage) #lights{display:none}
 .srow .tx{display:block;min-width:0}.srow .tx b,.srow .tx small{display:block}
 .plist.cnt8{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(orientation:landscape){.plist.cnt8{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.chr{touch-action:manipulation;user-select:none;-webkit-user-select:none;background:var(--c)!important;color:#fff;text-shadow:0 1px 2px #000a;min-height:72px}
+@media(orientation:landscape) and (max-height:480px){.chr{min-height:48px}}
+@media(orientation:landscape) and (max-height:480px){.pg.dby:has(.chr){padding-right:150px}.pg.dby:has(.chr) .pfoot{position:absolute;right:10px;top:64px;bottom:10px;width:130px;margin:0;padding:0;display:flex}.pg.dby .chr{width:100%;height:100%;font-size:22px;white-space:normal;padding:8px}.pg.dby .tvtop{margin-right:-140px}}
