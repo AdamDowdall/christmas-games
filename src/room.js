@@ -292,7 +292,7 @@ document.addEventListener('click',e=>{
   tm0(){ls.set('rteam',false);re()},tm1(){ls.set('rteam',true);re()},tmp(){ls.set('rtm',b.dataset.v.split('|'));re()},tma(){ls.set('rtm',[...rTeams(),'']);re()},tmx(){ls.set('rtm',rTeams().filter((_,i)=>i!==+b.dataset.v));re()},
   swap(){const p=RM&&RM.ph==='lobby'&&RM.tm&&RM.pl[b.dataset.id];if(p){p.tm=(p.tm+1)%RM.tm.length;rDraw();rCast()}},
   tvx(){},plen(){ls.set('plen',+b.dataset.v);re()},ph(){const [g,md]=ONPH[b.dataset.v];if(md)ls.set('rmode',md);CUR=g;stopTick();route.set((G(g)||{h:g.slice(2)}).h);roomSetup(g)},
-  act(){const x=pctx();const live3=['pass','who','hit','foul','start','told','spin','x','cell','card','swap','flip','judge'].includes(b.dataset.a);if(!x||x.pick!=null&&!live3)return;if(!live3){x.pick=b.dataset.v;SFX.play('lock')}else SFX.play(b.dataset.a==='pass'?'whoosh':'tap');pgSend(b.dataset.a,b.dataset.v);if(!live3)pgRe()},
+  act(){const x=pctx();if(b.dataset.a==='start'&&x&&x.m&&x.m.pg==='p_fh'&&ls.get('tilt',true))tiltAsk();const live3=['pass','who','hit','foul','start','told','spin','x','cell','card','swap','flip','judge'].includes(b.dataset.a);if(!x||x.pick!=null&&!live3)return;if(!live3){x.pick=b.dataset.v;SFX.play('lock')}else SFX.play(b.dataset.a==='pass'?'whoosh':'tap');pgSend(b.dataset.a,b.dataset.v);if(!live3)pgRe()},
   col(){const x=pctx();x.col=+b.dataset.v;pgRe()},inkx(){inkAdd(0)},pdy(){const x=pctx(),t=x.er.slice(1);x.er='';pgSend('type',t);pgRe()},pdn(){const x=pctx();kb.focus({preventScroll:true});x.er='';pgRe();tyFocus()},
   menu(){if(RM)roomMenu()},blank(){const x=pctx();if(!x)return;x.blank=x.blank===x.m.n?0:x.m.n;pgRe();const i=document.getElementById('tyi');if(i){i.focus();i.scrollIntoView({block:'center'})}},
   nlb(){ls.set('nlbl',+b.dataset.v);nlRe()},

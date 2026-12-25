@@ -142,7 +142,7 @@ function pgPaint(box,x,m,id,host){
  if(m.ph==='how')o={b:`<div class="intro"><div class="iico">${ICON[g.ic]}</div><div class="iname" aria-label="${esc(g.name)}">${letters(g.name)}</div><p class="irule">${esc(P.rule)}</p></div>`};
  else if(m.ph==='stand'){o={b:barRows(rows),s:'The scores so far'};after=()=>{runBars(rows);x.pv=Object.fromEntries(rows.map(q=>[q.id,q.s]))}}
  else if(m.ph==='end'){o={b:podium(rows,P.more?P.more(m):''),cls:'win'+(m.hits&&m.hits.length?' hasb':''),scr:!!(m.hits&&m.hits.length)};after=()=>{x.pv={};if(host)finale(rows.some(q=>q.s>0));else setTimeout(()=>{if(x.n===m.n&&rows.some(q=>q.s>0)){burst();for(let i=0;i<4;i++)setTimeout(()=>x.n===m.n&&FX.firework(1),500+i*520)}},CALM.matches?0:2050)}}
- else{const f0=x.v5;o=P.html(m,id,x,pv);if(P.perf&&m.ph==='perf'){const q=m.v.got[0],k=m.n+':'+m.v.k;if(q&&f0&&f0!==k&&f0.split(':')[0]===String(m.n)&&(id===m.v.a||!id))setTimeout(()=>flashFb(q[2]===1,q[0]),0);x.v5=k}else x.v5=''}
+ else{const f0=x.v5;o=P.html(m,id,x,pv);if(P.perf&&m.ph==='perf'){const q=m.v.got[0],k=m.n+':'+m.v.k;if(q&&f0&&f0!==k&&f0.split(':')[0]===String(m.n)&&(id===m.v.a||!id||P===PG.p_fh)&&x.tk!==f0)setTimeout(()=>flashFb(q[2]===1,q[0]),0);x.v5=k}else x.v5=''}
  if(m.ph==='show'&&me){const w=+(m.w||{})[id]||0;o.s=w?`+${w} points`:'No points this time';o.sc=w?'good res':'res'}
  const near=x.er&&x.er[0]==='~'?x.er.slice(1):'',plus=x.er&&x.er[0]==='+'?x.er.slice(1):'',sent=me&&(m.in||[]).includes(id);
  r.className=`stage tv pj nt pg th-${g.c} ${id?'':'big4'} ${o.cls||''} ${m.ph==='show'?'shw':''}`;
@@ -162,7 +162,11 @@ function pgPaint(box,x,m,id,host){
  x.m=m;x.id=id;if(m.pg==='p_sketch'&&m.v){if(x.inkI!==m.i){x.inkI=m.i;x.ink=host?RM.ink:[];x.done=0}if(host)x.ink=RM.ink;inkPaint(x,ch)}
  pgClock(x);
 }
-const pgClock=x=>{const c=document.getElementById('clk'),m=x.m;if(!c||!m||!m.tt)return;const l=Math.max(0,x.end-Date.now()),s=String(Math.ceil(l/1000));c.style.setProperty('--p',Math.min(1,l/m.tt));if(c.textContent!==s){c.textContent=s;c.classList.toggle('low',s<=5)}
+const pgClock=x=>{const c=document.getElementById('clk'),m=x.m,c5=document.getElementById('cd5');
+ if(c5&&m){const s=String(Math.max(1,Math.ceil((x.end-Date.now())/1000)));if(c5.textContent!==s){c5.textContent=s;if(PJ)SFX.play('tick',1)}}
+ // a new turn starts ready; if no motion readings turn up, ask for the buttons instead
+ if(m&&m.pg==='p_fh'&&m.ph==='perf'&&x.id===m.v.a&&x.fhn!==m.n){x.fhn=m.n;T2.armed=false;if(PJ)SFX.play('gong');setTimeout(()=>{if(pctx()===x&&x.m.n===m.n&&fhMine()&&!tiltOn())pgSend('notilt',1)},900)}
+ if(!c||!m||!m.tt)return;const l=Math.max(0,x.end-Date.now()),s=String(Math.ceil(l/1000));c.style.setProperty('--p',Math.min(1,l/m.tt));if(c.textContent!==s){c.textContent=s;c.classList.toggle('low',s<=5)}
  // time nearly up: hand in whatever has been typed
  if(l<900&&l>0&&x.auto!==m.n&&['write','five'].includes(m.ph)){x.auto=m.n;const f=document.querySelector('[data-five]')||document.querySelector('[data-act2]');if(f&&[...f.querySelectorAll('input')].some(i=>i.value.trim()))f.requestSubmit()}};
 function runRace(x,m,mn){const t0=performance.now(),e=[...mn.querySelectorAll('.run')],T=m.v.t;let hf=0;const f=t=>{if(x.n!==m.n||!e[0].isConnected)return;const s=Math.max(0,(t-t0)/1000);e.forEach((r,i)=>{const q=Math.min(1,s/T[i]),p=Math.min(1,Math.max(0,q+.07*Math.sin(s*(1.1+i*.23)+i*1.7)*Math.sin(Math.PI*q)));r.style.left=`calc(${p*100}% - ${p} * var(--dw))`});if(RM&&t>hf){hf=t+115;SFX.play('hoof')}requestAnimationFrame(f)};requestAnimationFrame(f)}

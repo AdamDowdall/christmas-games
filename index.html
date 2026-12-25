@@ -498,7 +498,7 @@ h3.sec{font-size:32px;margin-top:30px}
 .five5{display:grid;gap:10px;text-align:left;width:100%}.five5 label{font-weight:900;font-size:16px}.five5 input{display:block;width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:0;background:#fff;color:#1d1a26;font:800 18px Nunito,sans-serif;padding:0 14px;margin-top:3px}.ltr{font:400 calc(var(--m)*16)/1 "Lilita One",sans-serif;color:var(--gold);text-align:center}.scr .ltr{font-size:64px}
 .f5r{background:rgba(3,14,24,.4);border-radius:14px;padding:10px;text-align:left}.f5r>b{display:block;margin-bottom:6px}.f5r>div{display:flex;flex-wrap:wrap;gap:8px}.f5r button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 6px;border-radius:99px;background:#fff8ee;color:#1d1a26;font:800 16px Nunito,sans-serif;opacity:1}.f5r .bad5{opacity:.55;text-decoration:line-through}.f5r i{background:#c8323a;color:#fff;border-radius:99px;min-width:22px;text-align:center;font-style:normal;font-size:14px}
 .g5{width:100%}.pg .bl{min-width:44px;min-height:44px}.pg .gh{font-size:max(12.500px,calc(var(--m)*2.2))}
-.pg .fb{z-index:20}
+.stage.pg>.fb{position:fixed;inset:0;margin:0;width:auto;height:auto;max-width:none;z-index:20}
 .big4 .tvtop>b,.big4 .tvtop>span:not(.sp){font-size:calc(var(--u)*2.6)!important}.big4 .pstrip{font-size:calc(var(--u)*2.7)}.big4 .pfoot button{font-size:calc(var(--u)*2.2);padding:.7em 1.6em}.big4.dby .lane .who{font-size:calc(var(--u)*2.2)}.big4 .scr{display:flex}
 
 .pk2{float:right;margin:0 0 4px 10px;background:var(--gold);color:#2a1a00;font:400 .6em/1 "Lilita One",sans-serif;padding:.4em .7em;border-radius:99px}.gin{color:var(--gold);text-decoration-thickness:2px;text-underline-offset:.18em}.hand button,.hand>div{position:relative}.hand .num{position:absolute;right:-4px;top:-8px;width:28px;height:28px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font:400 17px/1 "Lilita One",sans-serif}.hand em{font-style:normal;color:#c8323a;font-weight:900}
@@ -511,6 +511,8 @@ h3.sec{font-size:32px;margin-top:30px}
 .big4 .hand>div{font-size:calc(var(--m)*3.4);padding:.7em 1em}.big4 .bk{font-size:calc(var(--m)*4)}
 .wide9 span{min-width:0}@media(max-width:400px){.cta .wide9{font-size:20px}}@media(min-width:640px){.cta{grid-template-columns:1fr 1fr}}label[hidden]{display:none!important}#modal .modal{z-index:62}
 .hand .blk{background:#fffaf000!important;border:3px dashed #fffaf0;color:#fff;text-align:left}.hand .blk b,.hand .blk small{display:block}.hand .blk small{font-size:15px;font-weight:700;margin-top:2px}
+.cd5{font:400 calc(var(--m)*26)/1 "Lilita One",sans-serif;color:var(--gold)}.fhw2{font:400 calc(var(--m)*24)/1.02 "Lilita One",sans-serif;color:#fff;text-shadow:0 .05em 0 rgba(0,0,0,.35);text-wrap:balance;max-width:100%}.fhx .pfoot{display:none!important}
+@media(max-height:480px) and (orientation:landscape){.wd ul{grid-template-columns:repeat(3,auto);gap:2px 18px;font-size:16px;margin-top:4px;justify-content:center}.pg .sec.wd{padding-top:10px;padding-bottom:10px}.pg .sec.wd+.tvs{font-size:16px;margin:4px 0 0}}
 </style>
 </head>
 <body>
@@ -819,7 +821,7 @@ const GAMES=[
  {id:'wheel',sec:'tv',h:'forfeit-wheel',name:'Wheel of Forfeits',ic:'wheel',c:'pink',d:'Losers spin. Or put your names on it.',type:'tv',how:['Whoever loses a round spins the wheel.','Do what it says. No arguing.','Switch to names to pick who goes next.']},
  {id:'fh',po:1,c:'red',sec:'guess',h:'forehead',name:'Forehead Frenzy',ic:'fh',d:'Phone on your head. Everyone else shouts clues.',type:'round',fh:true,secs:60,packs:['gfilm','gfaces','gchar','ganimals','faces'],how:['Pick a pack, then hold the phone on your forehead, screen facing out.','Everyone else gives clues (no saying the word!).','Tilt the phone down when you get it, up to pass.','Most right before the bell wins. Pass the phone on.']},
  {id:'talk',po:1,c:'blue',sec:'team',h:'chatterbox',name:'Chatterbox',ic:'talk',d:'Describe as many as you can in 30 seconds.',type:'round',team:true,secs:30,packs:['gfaces','gplaces','gfood','gthings','d80','xmas'],how:['Split into teams (Table tools → Teams). One describer per turn.','Describe the word to your team without saying it, rhyming it or spelling it.','Tap Got it or Pass. When the timer ends, your team banks the points.','Next team, next describer.']},
- {id:'ban',po:1,c:'orange',sec:'team',h:'no-say',name:'No-Say Words',ic:'ban',d:'Get them guessing without the five banned words.',type:'round',team:true,secs:60,bans:true,how:['Show the card only to the describer and one player from the other team, the buzzer.','Describe the top word without saying any banned word below it.','The buzzer taps Buzz if a banned word slips out: that is minus one.','Pass skips with no penalty.']},
+ {id:'ban',po:1,c:'orange',sec:'team',h:'no-say',name:'Zip It!',ic:'ban',d:'Get them guessing without the five banned words.',type:'round',team:true,secs:60,bans:true,how:['Show the card only to the describer and one player from the other team, the buzzer.','Describe the top word without saying any banned word below it.','The buzzer taps Buzz if a banned word slips out: that is minus one.','Pass skips with no penalty.']},
  {id:'act',po:1,c:'pink',sec:'team',h:'mime',name:'Mime Time',ic:'act',d:'Charades. No talking, no props, no dignity.',type:'round',team:true,secs:60,packs:['gact','gfilm','gsport','act'],how:['The actor reads the word and acts it out in silence.','Classic signs: fingers for number of words, tug your ear for "sounds like".','Your team shouts guesses. Tap Got it or Pass.']},
  {id:'draw',po:1,c:'teal',sec:'team',h:'doodle',name:'Doodle Dash',ic:'draw',d:'Draw it on paper before the timer runs out.',type:'round',team:true,secs:60,packs:['ganimals','gthings','gfood','xmas'],how:['Grab paper and a pen.','The artist reads the word and draws it: no letters or numbers.','Team guesses. Tap Got it to see the next word.']},
  {id:'odd',po:1,c:'green',sec:'guess',h:'odd-elf',name:'Odd Elf Out',ic:'odd',d:'Everyone knows the secret word, except the imposter.',type:'odd',how:['Choose players and a pack. Pass the phone round: each person holds to peek at their card.','Everyone sees the same secret word except the imposter, who sees only the pack name.','Take turns saying one word linked to the secret. Imposter: blend in!','After two rounds, vote. If the imposter is caught, they can still win by guessing the word.']},
@@ -1088,7 +1090,7 @@ const slam=(n,av='')=>{if(CALM.matches)return;const e=document.createElement('di
 const deal=()=>{const me=stage.querySelector('#tvm'),k=me.innerHTML.length,n=me.querySelectorAll('.opt').length;for(let i=0;i<n;i++)setTimeout(()=>{if(document.contains(me)&&me.querySelectorAll('.opt').length===n&&!me.querySelector('.yes'))SFX.play('deal',i)},(CALM.matches?0:380)+i*110)};
 const hold1=(ms)=>{const b=stage.querySelector('.tvbar .pri');if(b&&!CALM.matches){b.disabled=true;setTimeout(()=>{b.disabled=false},ms)}};
 const isOpt=k=>k==='mc'||k==='before'||k==='fact';
-function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
+function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b,.fhw2')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
 addEventListener('resize',()=>{if(!TV)return;if(document.getElementById('skc'))skSize();fitTv()});
 const letters=s=>{let n=0;return s.split(' ').map(w=>`<span class="lw">${[...w].map(c=>`<span class="lt" style="--i:${n++}">${esc(c)}</span>`).join('')}</span>`).join(' ')};
 const introHtml=(k,name,rule)=>`<div class="intro"><div class="iico">${ICON[KI[k]]||ICON.night}</div><div class="iname" aria-label="${esc(name)}">${letters(name)}</div><p class="irule">${esc(rule)}</p></div>`;
@@ -1415,7 +1417,7 @@ function pgPaint(box,x,m,id,host){
  if(m.ph==='how')o={b:`<div class="intro"><div class="iico">${ICON[g.ic]}</div><div class="iname" aria-label="${esc(g.name)}">${letters(g.name)}</div><p class="irule">${esc(P.rule)}</p></div>`};
  else if(m.ph==='stand'){o={b:barRows(rows),s:'The scores so far'};after=()=>{runBars(rows);x.pv=Object.fromEntries(rows.map(q=>[q.id,q.s]))}}
  else if(m.ph==='end'){o={b:podium(rows,P.more?P.more(m):''),cls:'win'+(m.hits&&m.hits.length?' hasb':''),scr:!!(m.hits&&m.hits.length)};after=()=>{x.pv={};if(host)finale(rows.some(q=>q.s>0));else setTimeout(()=>{if(x.n===m.n&&rows.some(q=>q.s>0)){burst();for(let i=0;i<4;i++)setTimeout(()=>x.n===m.n&&FX.firework(1),500+i*520)}},CALM.matches?0:2050)}}
- else{const f0=x.v5;o=P.html(m,id,x,pv);if(P.perf&&m.ph==='perf'){const q=m.v.got[0],k=m.n+':'+m.v.k;if(q&&f0&&f0!==k&&f0.split(':')[0]===String(m.n)&&(id===m.v.a||!id))setTimeout(()=>flashFb(q[2]===1,q[0]),0);x.v5=k}else x.v5=''}
+ else{const f0=x.v5;o=P.html(m,id,x,pv);if(P.perf&&m.ph==='perf'){const q=m.v.got[0],k=m.n+':'+m.v.k;if(q&&f0&&f0!==k&&f0.split(':')[0]===String(m.n)&&(id===m.v.a||!id||P===PG.p_fh)&&x.tk!==f0)setTimeout(()=>flashFb(q[2]===1,q[0]),0);x.v5=k}else x.v5=''}
  if(m.ph==='show'&&me){const w=+(m.w||{})[id]||0;o.s=w?`+${w} points`:'No points this time';o.sc=w?'good res':'res'}
  const near=x.er&&x.er[0]==='~'?x.er.slice(1):'',plus=x.er&&x.er[0]==='+'?x.er.slice(1):'',sent=me&&(m.in||[]).includes(id);
  r.className=`stage tv pj nt pg th-${g.c} ${id?'':'big4'} ${o.cls||''} ${m.ph==='show'?'shw':''}`;
@@ -1435,7 +1437,11 @@ function pgPaint(box,x,m,id,host){
  x.m=m;x.id=id;if(m.pg==='p_sketch'&&m.v){if(x.inkI!==m.i){x.inkI=m.i;x.ink=host?RM.ink:[];x.done=0}if(host)x.ink=RM.ink;inkPaint(x,ch)}
  pgClock(x);
 }
-const pgClock=x=>{const c=document.getElementById('clk'),m=x.m;if(!c||!m||!m.tt)return;const l=Math.max(0,x.end-Date.now()),s=String(Math.ceil(l/1000));c.style.setProperty('--p',Math.min(1,l/m.tt));if(c.textContent!==s){c.textContent=s;c.classList.toggle('low',s<=5)}
+const pgClock=x=>{const c=document.getElementById('clk'),m=x.m,c5=document.getElementById('cd5');
+ if(c5&&m){const s=String(Math.max(1,Math.ceil((x.end-Date.now())/1000)));if(c5.textContent!==s){c5.textContent=s;if(PJ)SFX.play('tick',1)}}
+ // a new turn starts ready; if no motion readings turn up, ask for the buttons instead
+ if(m&&m.pg==='p_fh'&&m.ph==='perf'&&x.id===m.v.a&&x.fhn!==m.n){x.fhn=m.n;T2.armed=false;if(PJ)SFX.play('gong');setTimeout(()=>{if(pctx()===x&&x.m.n===m.n&&fhMine()&&!tiltOn())pgSend('notilt',1)},900)}
+ if(!c||!m||!m.tt)return;const l=Math.max(0,x.end-Date.now()),s=String(Math.ceil(l/1000));c.style.setProperty('--p',Math.min(1,l/m.tt));if(c.textContent!==s){c.textContent=s;c.classList.toggle('low',s<=5)}
  // time nearly up: hand in whatever has been typed
  if(l<900&&l>0&&x.auto!==m.n&&['write','five'].includes(m.ph)){x.auto=m.n;const f=document.querySelector('[data-five]')||document.querySelector('[data-act2]');if(f&&[...f.querySelectorAll('input')].some(i=>i.value.trim()))f.requestSubmit()}};
 function runRace(x,m,mn){const t0=performance.now(),e=[...mn.querySelectorAll('.run')],T=m.v.t;let hf=0;const f=t=>{if(x.n!==m.n||!e[0].isConnected)return;const s=Math.max(0,(t-t0)/1000);e.forEach((r,i)=>{const q=Math.min(1,s/T[i]),p=Math.min(1,Math.max(0,q+.07*Math.sin(s*(1.1+i*.23)+i*1.7)*Math.sin(Math.PI*q)));r.style.left=`calc(${p*100}% - ${p} * var(--dw))`});if(RM&&t>hf){hf=t+115;SFX.play('hoof')}requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -1623,7 +1629,7 @@ function perf(o){return {min:3,turns:[1,2],len:['once each','twice each'],items:
  act(id,a,v){const g=RM.g,me=id===g.a;if(a==='start'&&RM.ph==='ready'&&me){SFX.play('gong');pgPh('perf',o.secs||60,[]);return}
   if(RM.ph!=='perf'||Date.now()-(g.at||0)<500)return 'x';const w=g.w[g.k],nx=(who,k)=>{g.got.push([w.split('>')[0],who,k]);S.seen[w]=1;g.used.push(w);g.at=Date.now();g.k=(g.k+1)%g.w.length};
   if(a==='who'&&me&&!o.fh&&RM.pl[v]&&v!==id){won(v,10);won(id,5);nx(v,1);SFX.play('right');return}
-  if(a==='hit'&&o.fh&&!me&&+v===g.k){won(g.a,10);won(id,2);nx(g.a,1);SFX.play('right');return}
+  if(a==='hit'&&o.fh&&!me&&+v===g.k){won(g.a,10);nx(g.a,1);SFX.play('right');return}
   if(a==='pass'&&(me||o.fh)&&(me||+v===g.k)){nx(0,0);SFX.play('back');return}
   if(a==='foul'&&o.ban&&!me&&+v===g.k){won(g.a,-5);nx(0,-1);SFX.play('buzz');jolt();return}return 'x'},
  time(){if(RM.ph==='ready')return pgPh('show');pgPh('show')},
@@ -1641,7 +1647,7 @@ Object.assign(PG,{
  p_talk:perf({id:'p_talk',words:()=>wordsOf(['gfaces','gplaces','gfood','gthings','xmas']),rule:'Describe the word without saying it. Everyone else shouts. 10 points for guessing, 5 for describing.',you:'Describe each word without saying it. Tap whoever gets it first.',them:'Get ready to shout out the answer.',go:'Describe it, don\'t say it',doing:n=>`${n} is describing`,shout:'Shout it out!'}),
  p_act:perf({id:'p_act',secs:75,words:()=>wordsOf(['gact','gfilm','gsport','act']),rule:'Charades. Act it out in silence while everyone shouts. 10 points for guessing, 5 for acting.',you:'Act out each one without a sound. Tap whoever gets it first.',them:'Watch closely and shout it out.',go:'No talking!',doing:n=>`${n} is acting`,shout:'Shout it out!'}),
  p_hum:perf({id:'p_hum',secs:75,words:()=>wordsOf(['gsongs','songs']),rule:'Hum the tune, no words. First to shout the title gets 10 points, 5 for the hummer.',you:'Hum each song. No words! Tap whoever names it first.',them:'Listen, then shout the title.',go:'Hum it, no words',doing:n=>`${n} is humming`,shout:'Name that song!'}),
- p_fh:perf({id:'p_fh',fh:1,secs:60,words:()=>wordsOf(['gfilm','gfaces','gchar','ganimals','faces']),rule:'Everyone sees the word except you. Guess from their clues. 10 points each.',you:'Everyone else will see your word on their phones. No peeking!',them:'You\'ll see the word. Give clues without saying it, then tap when they get it.'}),
+ p_fh:perf({id:'p_fh',fh:1,secs:60,words:()=>wordsOf(['gfilm','gfaces','gchar','ganimals','faces']),rule:'Phone on your forehead. Everyone else gives clues. Tilt down when you get it, up to pass. 10 points each.',you:'Tap ready, then hold your phone sideways on your forehead, screen facing out. If it asks about motion, tap Allow.',them:'You\'ll see the word. Give clues without saying it.'}),
  p_ban:perf({id:'p_ban',ban:1,secs:60,words:()=>{const m=mixOf(BAN_G,BAN);return S.adult?m.concat(BAN_A):m},rule:'Describe the word without the five banned ones. Two or more slip-ups will cost you.',you:'Describe the top word. Say a banned one and someone will catch you: minus 5.',them:'One team-mate at a time guesses with eyes shut. Everyone else watches for banned words.',go:'Avoid the banned words'})
 });
 // banned words: one guesser looks at their phone, the rest are referees
@@ -1692,8 +1698,25 @@ Object.assign(PG,{
    if(m.ph==='vote')return {b:`<p class="tvk">${esc(v.t)} for ${v.w}</p>`+ptext(esc(v.q),'sm2')+pickL(m,id,c,'vote',v.o.map(esc)),scr:1};
    return {b:ptext(esc(v.q),'sm2')+`<div class="rl">${v.o.map((t,i)=>`<div class="${i===v.ok?'truth':'off2'}" style="--i:${i===v.ok?4:i}"><b>${esc(t)}</b>${faces(m,Object.keys(v.v).filter(j=>v.v[j]===i))}</div>`).join('')}</div>`,scr:1}}}
 });
-Object.assign(PMORE,{p_grid:['Bauble Board','grid','gold'],p_fh:['Forehead Frenzy','fh','red'],p_talk:['Chatterbox','talk','blue'],p_ban:['No-Say Words','ban','orange'],p_act:['Mime Time','act','pink'],p_hum:['Hum Bug','hum','gold'],p_brain:['Same Brain','brain','gold'],p_five:['Festive Five','five','blue'],p_joke:['Cracker Jokes','joke','green'],p_wheel:['Wheel of Forfeits','wheel','pink']});
+Object.assign(PMORE,{p_grid:['Bauble Board','grid','gold'],p_fh:['Forehead Frenzy','fh','red'],p_talk:['Chatterbox','talk','blue'],p_ban:['Zip It!','ban','orange'],p_act:['Mime Time','act','pink'],p_hum:['Hum Bug','hum','gold'],p_brain:['Same Brain','brain','gold'],p_five:['Festive Five','five','blue'],p_joke:['Cracker Jokes','joke','green'],p_wheel:['Wheel of Forfeits','wheel','pink']});
 Object.assign(ONPH,{grid:['p_grid'],fh:['p_fh'],talk:['p_talk'],ban:['p_ban'],act:['p_act'],hum:['p_hum'],brain:['p_brain'],five:['p_five'],joke:['p_joke'],wheel:['p_wheel']});
+// forehead: the guesser's phone is the card, and tilting it scores. Buttons only if motion is blocked
+{const F=PG.p_fh,b0=F.begin,a0=F.act,v0=F.view,h0=F.html;
+ F.begin=()=>{b0();RM.g.nt=0};
+ F.act=(id,a,v)=>{const g=RM.g,me=id===g.a;if(a==='start'){if(RM.ph!=='ready'||!me)return 'x';pgPh('lift',5,[]);return}
+  if(a==='notilt'){if(!me||RM.ph!=='perf'||g.nt)return 'x';g.nt=1;return}
+  if(a==='tilt'){const [k,y]=String(v).split(':').map(Number);if(!me||RM.ph!=='perf'||g.nt||k!==g.k)return 'x';const w=g.w[k];if(y===1){won(id,10);SFX.play('right')}else SFX.play('back');g.got.push([w,y===1?id:0,y===1?1:0]);S.seen[w]=1;g.used.push(w);g.at=Date.now();g.k=(k+1)%g.w.length;return}
+  if(!g.nt)return 'x';return a0(id,a,v)};
+ F.time=()=>{if(RM.ph==='lift'){SFX.play('gong');return pgPh('perf',F.secs,[])}pgPh('show')};F.secs=60;
+ F.view=()=>({...v0(),nt:RM.g.nt});F.priv=id=>{const g=RM.g;return RM.ph==='perf'&&(id!==g.a||!g.nt)?{w:g.w[g.k]}:{}};
+ F.html=(m,id,c,p)=>{const v=m.v,me=id===v.a;
+  if(m.ph==='lift')return me?{b:'<div class="cd5" id="cd5"></div><p class="tvs">Sideways, on your forehead, screen facing out</p>',s:'Tilt down: got it. Tilt up: pass.',cls:'fhx'}:{b:`<div class="who3 tall">${avO(m,v.a)}<b>${nmO(m,v.a)} is getting ready</b></div><div class="cd5" id="cd5"></div>`,s:`Give ${nmO(m,v.a)} clues. Don't say the word!`};
+  if(m.ph==='perf'&&!v.nt){if(me)return {b:tiltOn()?`<div class="fhw2">${esc(p.w||'')}</div>`:ptext('Phone on your forehead'),cls:'fhx'};
+   if(p.w)return {b:`<div class="sec wd"><b>${esc(p.w)}</b></div><p class="tvs">${nmO(m,v.a)} tilts down for got it, up to pass.</p>`,s:`${v.c} right so far. Don't say the word!`}}
+  return h0(m,id,c,p)}}
+const fhMine=()=>{const x=pctx();return !!(x&&x.m&&x.m.pg==='p_fh'&&x.m.ph==='perf'&&x.m.v&&!x.m.v.nt&&x.id===x.m.v.a)};
+// score straight away on this phone; the room catches up a moment later. One tilt per word, however slow the connection
+const fhTilt=y=>{const x=pctx(),m=x.m,k=m.n+':'+m.v.k,w=(m.pv&&m.pv[x.id]||{}).w;if(x.tk===k||!w)return false;x.tk=k;flashFb(y===1,w);if(PJ){if(y===1){bell(true);burst()}else SFX.play('back')}if(navigator.vibrate)navigator.vibrate(y?[40,40,40]:120);pgSend('tilt',m.v.k+':'+y);return true};
 const GSEC=[['Quiz and buzzers',['room','p_grid','p_near','p_lot','p_five']],['Bluff and create',['p_cards','p_fib','p_sketch','p_elf']],['Act, hum and describe',['p_act','p_fh','p_talk','p_ban','p_hum']],['Votes and laughs',['p_point','p_wyr','p_never','p_brain','p_joke','p_wheel','p_pud','p_derby']]];
 function runWheel(x,m,mn){const sv=mn.querySelector('#wsvg'),pt=mn.querySelector('.ptr'),n=m.v.w.length,to=360*(CALM.matches?1:6)+360-((m.v.k+.5+m.v.j*.5)/n*360),dur=CALM.matches?300:4900,t0=performance.now();let sg=-1;mn.querySelector('.wbox').classList.add('spin');const f=t=>{if(!sv.isConnected)return;const q=Math.min(1,Math.max(0,(t-t0)/dur)),a=to*(1-Math.pow(1-q,3.4));sv.style.transform=`rotate(${a}deg)`;const g=Math.floor(a/(360/n));if(g!==sg){sg=g;if(RM)SFX.play('click');if(!CALM.matches)pt.animate([{transform:'rotate(-22deg)'},{transform:'none'}],{duration:130})}if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 // ---- one QR code for the whole evening ----
@@ -2004,7 +2027,7 @@ document.addEventListener('click',e=>{
   tm0(){ls.set('rteam',false);re()},tm1(){ls.set('rteam',true);re()},tmp(){ls.set('rtm',b.dataset.v.split('|'));re()},tma(){ls.set('rtm',[...rTeams(),'']);re()},tmx(){ls.set('rtm',rTeams().filter((_,i)=>i!==+b.dataset.v));re()},
   swap(){const p=RM&&RM.ph==='lobby'&&RM.tm&&RM.pl[b.dataset.id];if(p){p.tm=(p.tm+1)%RM.tm.length;rDraw();rCast()}},
   tvx(){},plen(){ls.set('plen',+b.dataset.v);re()},ph(){const [g,md]=ONPH[b.dataset.v];if(md)ls.set('rmode',md);CUR=g;stopTick();route.set((G(g)||{h:g.slice(2)}).h);roomSetup(g)},
-  act(){const x=pctx();const live3=['pass','who','hit','foul','start','told','spin','x','cell','card','swap','flip','judge'].includes(b.dataset.a);if(!x||x.pick!=null&&!live3)return;if(!live3){x.pick=b.dataset.v;SFX.play('lock')}else SFX.play(b.dataset.a==='pass'?'whoosh':'tap');pgSend(b.dataset.a,b.dataset.v);if(!live3)pgRe()},
+  act(){const x=pctx();if(b.dataset.a==='start'&&x&&x.m&&x.m.pg==='p_fh'&&ls.get('tilt',true))tiltAsk();const live3=['pass','who','hit','foul','start','told','spin','x','cell','card','swap','flip','judge'].includes(b.dataset.a);if(!x||x.pick!=null&&!live3)return;if(!live3){x.pick=b.dataset.v;SFX.play('lock')}else SFX.play(b.dataset.a==='pass'?'whoosh':'tap');pgSend(b.dataset.a,b.dataset.v);if(!live3)pgRe()},
   col(){const x=pctx();x.col=+b.dataset.v;pgRe()},inkx(){inkAdd(0)},pdy(){const x=pctx(),t=x.er.slice(1);x.er='';pgSend('type',t);pgRe()},pdn(){const x=pctx();kb.focus({preventScroll:true});x.er='';pgRe();tyFocus()},
   menu(){if(RM)roomMenu()},blank(){const x=pctx();if(!x)return;x.blank=x.blank===x.m.n?0:x.m.n;pgRe();const i=document.getElementById('tyi');if(i){i.focus();i.scrollIntoView({block:'center'})}},
   nlb(){ls.set('nlbl',+b.dataset.v);nlRe()},
@@ -2117,7 +2140,12 @@ function tiltAsk(){
   else T2.ok=true}catch(e){T2.ok=false}
 }
 const landscape=()=>{try{const a=screen.orientation?screen.orientation.angle:window.orientation;if(typeof a==='number')return Math.abs(a)===90||a===270}catch(e){}return innerWidth>innerHeight};
+// true once the phone has really sent motion readings, not just allowed them
+const tiltOn=()=>!!(T2.ok&&T2.seen&&ls.get('tilt',true));
 addEventListener('deviceorientation',e=>{
+ if(e.beta!=null&&e.gamma!=null)T2.seen=true;
+ if(tiltOn()&&fhMine()){if(!landscape())return;const g=Math.abs(e.gamma);if(g>70){T2.armed=true;return}
+  if(T2.armed&&g<45&&Date.now()-T2.last>600&&fhTilt(Math.abs(e.beta)>90?1:0)){T2.armed=false;T2.last=Date.now()}return}
  if(!T2.ok||!ls.get('tilt',true)||!R||!R.g.fh||!R.end||Date.now()>R.end||!document.getElementById('st'))return;
  const b=e.beta,g=e.gamma;if(b==null||g==null||!landscape())return;
  const ag=Math.abs(g);

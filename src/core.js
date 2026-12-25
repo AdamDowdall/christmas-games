@@ -95,7 +95,12 @@ function tiltAsk(){
   else T2.ok=true}catch(e){T2.ok=false}
 }
 const landscape=()=>{try{const a=screen.orientation?screen.orientation.angle:window.orientation;if(typeof a==='number')return Math.abs(a)===90||a===270}catch(e){}return innerWidth>innerHeight};
+// true once the phone has really sent motion readings, not just allowed them
+const tiltOn=()=>!!(T2.ok&&T2.seen&&ls.get('tilt',true));
 addEventListener('deviceorientation',e=>{
+ if(e.beta!=null&&e.gamma!=null)T2.seen=true;
+ if(tiltOn()&&fhMine()){if(!landscape())return;const g=Math.abs(e.gamma);if(g>70){T2.armed=true;return}
+  if(T2.armed&&g<45&&Date.now()-T2.last>600&&fhTilt(Math.abs(e.beta)>90?1:0)){T2.armed=false;T2.last=Date.now()}return}
  if(!T2.ok||!ls.get('tilt',true)||!R||!R.g.fh||!R.end||Date.now()>R.end||!document.getElementById('st'))return;
  const b=e.beta,g=e.gamma;if(b==null||g==null||!landscape())return;
  const ag=Math.abs(g);

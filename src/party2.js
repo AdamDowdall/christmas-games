@@ -10,7 +10,7 @@ function perf(o){return {min:3,turns:[1,2],len:['once each','twice each'],items:
  act(id,a,v){const g=RM.g,me=id===g.a;if(a==='start'&&RM.ph==='ready'&&me){SFX.play('gong');pgPh('perf',o.secs||60,[]);return}
   if(RM.ph!=='perf'||Date.now()-(g.at||0)<500)return 'x';const w=g.w[g.k],nx=(who,k)=>{g.got.push([w.split('>')[0],who,k]);S.seen[w]=1;g.used.push(w);g.at=Date.now();g.k=(g.k+1)%g.w.length};
   if(a==='who'&&me&&!o.fh&&RM.pl[v]&&v!==id){won(v,10);won(id,5);nx(v,1);SFX.play('right');return}
-  if(a==='hit'&&o.fh&&!me&&+v===g.k){won(g.a,10);won(id,2);nx(g.a,1);SFX.play('right');return}
+  if(a==='hit'&&o.fh&&!me&&+v===g.k){won(g.a,10);nx(g.a,1);SFX.play('right');return}
   if(a==='pass'&&(me||o.fh)&&(me||+v===g.k)){nx(0,0);SFX.play('back');return}
   if(a==='foul'&&o.ban&&!me&&+v===g.k){won(g.a,-5);nx(0,-1);SFX.play('buzz');jolt();return}return 'x'},
  time(){if(RM.ph==='ready')return pgPh('show');pgPh('show')},
@@ -28,7 +28,7 @@ Object.assign(PG,{
  p_talk:perf({id:'p_talk',words:()=>wordsOf(['gfaces','gplaces','gfood','gthings','xmas']),rule:'Describe the word without saying it. Everyone else shouts. 10 points for guessing, 5 for describing.',you:'Describe each word without saying it. Tap whoever gets it first.',them:'Get ready to shout out the answer.',go:'Describe it, don\'t say it',doing:n=>`${n} is describing`,shout:'Shout it out!'}),
  p_act:perf({id:'p_act',secs:75,words:()=>wordsOf(['gact','gfilm','gsport','act']),rule:'Charades. Act it out in silence while everyone shouts. 10 points for guessing, 5 for acting.',you:'Act out each one without a sound. Tap whoever gets it first.',them:'Watch closely and shout it out.',go:'No talking!',doing:n=>`${n} is acting`,shout:'Shout it out!'}),
  p_hum:perf({id:'p_hum',secs:75,words:()=>wordsOf(['gsongs','songs']),rule:'Hum the tune, no words. First to shout the title gets 10 points, 5 for the hummer.',you:'Hum each song. No words! Tap whoever names it first.',them:'Listen, then shout the title.',go:'Hum it, no words',doing:n=>`${n} is humming`,shout:'Name that song!'}),
- p_fh:perf({id:'p_fh',fh:1,secs:60,words:()=>wordsOf(['gfilm','gfaces','gchar','ganimals','faces']),rule:'Everyone sees the word except you. Guess from their clues. 10 points each.',you:'Everyone else will see your word on their phones. No peeking!',them:'You\'ll see the word. Give clues without saying it, then tap when they get it.'}),
+ p_fh:perf({id:'p_fh',fh:1,secs:60,words:()=>wordsOf(['gfilm','gfaces','gchar','ganimals','faces']),rule:'Phone on your forehead. Everyone else gives clues. Tilt down when you get it, up to pass. 10 points each.',you:'Tap ready, then hold your phone sideways on your forehead, screen facing out. If it asks about motion, tap Allow.',them:'You\'ll see the word. Give clues without saying it.'}),
  p_ban:perf({id:'p_ban',ban:1,secs:60,words:()=>{const m=mixOf(BAN_G,BAN);return S.adult?m.concat(BAN_A):m},rule:'Describe the word without the five banned ones. Two or more slip-ups will cost you.',you:'Describe the top word. Say a banned one and someone will catch you: minus 5.',them:'One team-mate at a time guesses with eyes shut. Everyone else watches for banned words.',go:'Avoid the banned words'})
 });
 // banned words: one guesser looks at their phone, the rest are referees
@@ -79,8 +79,25 @@ Object.assign(PG,{
    if(m.ph==='vote')return {b:`<p class="tvk">${esc(v.t)} for ${v.w}</p>`+ptext(esc(v.q),'sm2')+pickL(m,id,c,'vote',v.o.map(esc)),scr:1};
    return {b:ptext(esc(v.q),'sm2')+`<div class="rl">${v.o.map((t,i)=>`<div class="${i===v.ok?'truth':'off2'}" style="--i:${i===v.ok?4:i}"><b>${esc(t)}</b>${faces(m,Object.keys(v.v).filter(j=>v.v[j]===i))}</div>`).join('')}</div>`,scr:1}}}
 });
-Object.assign(PMORE,{p_grid:['Bauble Board','grid','gold'],p_fh:['Forehead Frenzy','fh','red'],p_talk:['Chatterbox','talk','blue'],p_ban:['No-Say Words','ban','orange'],p_act:['Mime Time','act','pink'],p_hum:['Hum Bug','hum','gold'],p_brain:['Same Brain','brain','gold'],p_five:['Festive Five','five','blue'],p_joke:['Cracker Jokes','joke','green'],p_wheel:['Wheel of Forfeits','wheel','pink']});
+Object.assign(PMORE,{p_grid:['Bauble Board','grid','gold'],p_fh:['Forehead Frenzy','fh','red'],p_talk:['Chatterbox','talk','blue'],p_ban:['Zip It!','ban','orange'],p_act:['Mime Time','act','pink'],p_hum:['Hum Bug','hum','gold'],p_brain:['Same Brain','brain','gold'],p_five:['Festive Five','five','blue'],p_joke:['Cracker Jokes','joke','green'],p_wheel:['Wheel of Forfeits','wheel','pink']});
 Object.assign(ONPH,{grid:['p_grid'],fh:['p_fh'],talk:['p_talk'],ban:['p_ban'],act:['p_act'],hum:['p_hum'],brain:['p_brain'],five:['p_five'],joke:['p_joke'],wheel:['p_wheel']});
+// forehead: the guesser's phone is the card, and tilting it scores. Buttons only if motion is blocked
+{const F=PG.p_fh,b0=F.begin,a0=F.act,v0=F.view,h0=F.html;
+ F.begin=()=>{b0();RM.g.nt=0};
+ F.act=(id,a,v)=>{const g=RM.g,me=id===g.a;if(a==='start'){if(RM.ph!=='ready'||!me)return 'x';pgPh('lift',5,[]);return}
+  if(a==='notilt'){if(!me||RM.ph!=='perf'||g.nt)return 'x';g.nt=1;return}
+  if(a==='tilt'){const [k,y]=String(v).split(':').map(Number);if(!me||RM.ph!=='perf'||g.nt||k!==g.k)return 'x';const w=g.w[k];if(y===1){won(id,10);SFX.play('right')}else SFX.play('back');g.got.push([w,y===1?id:0,y===1?1:0]);S.seen[w]=1;g.used.push(w);g.at=Date.now();g.k=(k+1)%g.w.length;return}
+  if(!g.nt)return 'x';return a0(id,a,v)};
+ F.time=()=>{if(RM.ph==='lift'){SFX.play('gong');return pgPh('perf',F.secs,[])}pgPh('show')};F.secs=60;
+ F.view=()=>({...v0(),nt:RM.g.nt});F.priv=id=>{const g=RM.g;return RM.ph==='perf'&&(id!==g.a||!g.nt)?{w:g.w[g.k]}:{}};
+ F.html=(m,id,c,p)=>{const v=m.v,me=id===v.a;
+  if(m.ph==='lift')return me?{b:'<div class="cd5" id="cd5"></div><p class="tvs">Sideways, on your forehead, screen facing out</p>',s:'Tilt down: got it. Tilt up: pass.',cls:'fhx'}:{b:`<div class="who3 tall">${avO(m,v.a)}<b>${nmO(m,v.a)} is getting ready</b></div><div class="cd5" id="cd5"></div>`,s:`Give ${nmO(m,v.a)} clues. Don't say the word!`};
+  if(m.ph==='perf'&&!v.nt){if(me)return {b:tiltOn()?`<div class="fhw2">${esc(p.w||'')}</div>`:ptext('Phone on your forehead'),cls:'fhx'};
+   if(p.w)return {b:`<div class="sec wd"><b>${esc(p.w)}</b></div><p class="tvs">${nmO(m,v.a)} tilts down for got it, up to pass.</p>`,s:`${v.c} right so far. Don't say the word!`}}
+  return h0(m,id,c,p)}}
+const fhMine=()=>{const x=pctx();return !!(x&&x.m&&x.m.pg==='p_fh'&&x.m.ph==='perf'&&x.m.v&&!x.m.v.nt&&x.id===x.m.v.a)};
+// score straight away on this phone; the room catches up a moment later. One tilt per word, however slow the connection
+const fhTilt=y=>{const x=pctx(),m=x.m,k=m.n+':'+m.v.k,w=(m.pv&&m.pv[x.id]||{}).w;if(x.tk===k||!w)return false;x.tk=k;flashFb(y===1,w);if(PJ){if(y===1){bell(true);burst()}else SFX.play('back')}if(navigator.vibrate)navigator.vibrate(y?[40,40,40]:120);pgSend('tilt',m.v.k+':'+y);return true};
 const GSEC=[['Quiz and buzzers',['room','p_grid','p_near','p_lot','p_five']],['Bluff and create',['p_cards','p_fib','p_sketch','p_elf']],['Act, hum and describe',['p_act','p_fh','p_talk','p_ban','p_hum']],['Votes and laughs',['p_point','p_wyr','p_never','p_brain','p_joke','p_wheel','p_pud','p_derby']]];
 function runWheel(x,m,mn){const sv=mn.querySelector('#wsvg'),pt=mn.querySelector('.ptr'),n=m.v.w.length,to=360*(CALM.matches?1:6)+360-((m.v.k+.5+m.v.j*.5)/n*360),dur=CALM.matches?300:4900,t0=performance.now();let sg=-1;mn.querySelector('.wbox').classList.add('spin');const f=t=>{if(!sv.isConnected)return;const q=Math.min(1,Math.max(0,(t-t0)/dur)),a=to*(1-Math.pow(1-q,3.4));sv.style.transform=`rotate(${a}deg)`;const g=Math.floor(a/(360/n));if(g!==sg){sg=g;if(RM)SFX.play('click');if(!CALM.matches)pt.animate([{transform:'rotate(-22deg)'},{transform:'none'}],{duration:130})}if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 // ---- one QR code for the whole evening ----
