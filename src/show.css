@@ -1,0 +1,13 @@
+/* the big mix: picks, bets, quick fire, awards */
+button.opt{min-height:0;width:100%;border:0;cursor:pointer}.opt span{flex:1;min-width:0}.opts.one{grid-template-columns:1fr;max-width:calc(var(--u)*72)}.opts.dbl,.opts.bet{text-align:center}.opts.dbl .opt,.opts.bet .opt{justify-content:center;text-align:center}
+.opts.dbl .opt{min-height:calc(var(--m)*11)}.opts.bet{grid-template-columns:1fr 1fr}.opts.bet .opt{min-height:calc(var(--m)*9);font-size:calc(var(--m)*3.3);padding-left:calc(var(--m)*.8);padding-right:calc(var(--m)*.8)}.opts.bet .opt b{display:block;font:400 1.5em/1.05 "Lilita One",Nunito,sans-serif}
+.dbw{display:flex;flex-wrap:wrap;gap:.3em;align-items:center;justify-content:center}.dbw .av{width:1.7em;height:1.7em}.dbw b{color:var(--gold)}
+.shs{color:#fff;background:rgba(3,14,24,.42);border-radius:99px;padding:.2em .9em}
+.shr{display:grid;gap:calc(var(--m)*1.1);width:min(100%,calc(var(--u)*92));text-align:left}.shr>div{display:flex;align-items:center;gap:calc(var(--m)*1.6);padding:calc(var(--m)*1) calc(var(--m)*1.8);border-radius:calc(var(--m)*2);background:rgba(3,14,24,.5);animation:tin .45s calc(var(--i)*.45s + .5s) backwards}
+.shr .av{width:calc(var(--m)*6);height:calc(var(--m)*6);flex:none}.shr span{flex:1;min-width:0;display:grid}.shr b{font:400 calc(var(--m)*3.6)/1.1 "Lilita One",Nunito,sans-serif;overflow-wrap:anywhere}.shr small{font:700 calc(var(--m)*2.7)/1.2 Nunito,sans-serif;opacity:.95}.shr i{font:400 calc(var(--m)*4.4)/1 "Lilita One",sans-serif;color:var(--gold);white-space:nowrap}
+.shr .pos i{color:#7fe0a0}.shr .neg i{color:#ff9aa0}.shr.aw b{color:var(--gold)}.shr.fin>div{animation-delay:calc(var(--i)*.6s + 1.5s)}
+@media(orientation:landscape){.shr.many,.shr.aw{grid-template-columns:1fr 1fr}.opts.bet{grid-template-columns:repeat(4,1fr)}.opts.one{grid-template-columns:repeat(3,1fr);max-width:none}.opts.one .opt{min-height:calc(var(--m)*14);justify-content:center;text-align:center}}
+.br.fr div{transition:width .3s}.kid[aria-pressed=true]{background:var(--gold);color:#2a1a00}
+@media(orientation:landscape) and (max-height:480px){.sh-bet .shs{display:none}}
+/* sideways with the keyboard up, only the box and its label show, so the label carries the question. On the smallest phones the little scores make way for the answers */
+.lq{display:none}@media(orientation:landscape) and (max-height:480px){.lq{display:inline;color:#fff}}@media(orientation:landscape) and (max-height:340px){.sh-ask .rpl{display:none}}

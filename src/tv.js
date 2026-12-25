@@ -84,7 +84,7 @@ const worth=()=>{if(TV.cell)return TV.cell.v;const r=rd(),p=KIND[r.k].pts;return
 const pills=(on)=>S.teams.map((t,i)=>`<button class="tp ${on(i)?'on':''}" data-tp="${i}" aria-pressed="${!!on(i)}"><span>${esc(t.n)}</span><b>${TV.sc[i]}</b></button>`).join('');
 const KC={mc:'blue',emoji:'pink',slow:'teal',before:'green',fact:'orange',near:'red',list:'gold',tune:'orange',tiles:'gold',sketch:'teal'};
 const KI={mc:'four',emoji:'emoji',slow:'slow',before:'before',fact:'fact',near:'near',list:'lot',tune:'tune',tiles:'peel',sketch:'draw'};
-const thm=()=>{if(isP())return PI(RM.game).c;const k=RM?(cq().k&&RM.ph!=='lobby'&&RM.ph!=='end'&&RM.ph!=='stand'?cq().k:''):TV&&TV.rounds&&TV.rounds.length&&TV.ph!=='stand'&&TV.ph!=='end'?rd().k:TV&&TV.cell?'mc':'';return KC[k]||(RM?'blue':TV&&(G(TV.id)||{}).c)||'green'};
+const thm=()=>{if(isP())return PI(RM.game).c;const fx=fxHT();if(fx)return fx;const k=RM?(cq().k&&RM.ph!=='lobby'&&RM.ph!=='end'&&RM.ph!=='stand'?cq().k:''):TV&&TV.rounds&&TV.rounds.length&&TV.ph!=='stand'&&TV.ph!=='end'?rd().k:TV&&TV.cell?'mc':'';return RM&&k&&cq().fin?'red':KC[k]||(RM?'blue':TV&&(G(TV.id)||{}).c)||'green'};
 const TVBG=`<div class="tvbg" aria-hidden="true"><i class="bm b1"></i><i class="bm b2"></i><i class="bm b3"></i><i class="bm b4"></i><i class="flr"></i><i class="blb"></i><i class="blb l2"></i></div>`;
 // the stage stays put between screens; only its contents change, and entrances play once per question
 const frame=(top,main,bar,cls='',key='')=>{
@@ -93,13 +93,13 @@ const frame=(top,main,bar,cls='',key='')=>{
  const same=key&&r.dataset.key===key;r.dataset.key=key;r.className=`stage tv th-${thm()} ${cls}`;
  const [,tp,m,b]=r.children;tp.innerHTML=top+(RM?menuBtn():sndBtn()+'<button class="ghost" data-tv="quit">End</button>');m.className='tvmain'+(same?' still':'');m.innerHTML=main;b.innerHTML=bar;
  if(!same)m.querySelectorAll('.tvq').forEach(q=>{if(!q.children.length){let n=0;q.innerHTML=q.innerHTML.split(' ').map(w=>`<span class="w" style="--i:${n++}">${w}</span>`).join(' ')}});
- fitTv();return !same};
+ if(RM&&!isP())fxPaint(r,rState(),RM.me?'me':'',same);fitTv();return !same};
 const slam=(n,av='')=>{if(CALM.matches)return;const e=document.createElement('div');e.className='slam';e.innerHTML=`<b>${av}${esc(n)}!</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)};
 // deal the options out one by one, with a sound for each
-const deal=()=>{const me=stage.querySelector('#tvm'),k=me.innerHTML.length,n=me.querySelectorAll('.opt').length;for(let i=0;i<n;i++)setTimeout(()=>{if(document.contains(me)&&me.querySelectorAll('.opt').length===n&&!me.querySelector('.yes'))SFX.play('deal',i)},(CALM.matches?0:380)+i*110)};
+const deal=(at=380,gap=110)=>{const me=stage.querySelector('#tvm'),k=me.innerHTML.length,n=me.querySelectorAll('.opt').length;for(let i=0;i<n;i++)setTimeout(()=>{if(document.contains(me)&&me.querySelectorAll('.opt').length===n&&!me.querySelector('.yes'))SFX.play('deal',i)},(CALM.matches?0:at)+i*gap)};
 const hold1=(ms)=>{const b=stage.querySelector('.tvbar .pri');if(b&&!CALM.matches){b.disabled=true;setTimeout(()=>{b.disabled=false},ms)}};
 const isOpt=k=>k==='mc'||k==='before'||k==='fact';
-function fitTv(){const m=document.getElementById('tvm');if(!m||m.classList.contains('scr')&&m.closest('.pg'))return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b,.fhw2,.lb,.br span,.pc>b')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
+function fitTv(){const m=document.getElementById('tvm');if(!m||m.classList.contains('scr')&&m.closest('.pg'))return;const an=m.getAnimations?m.getAnimations({subtree:true}).filter(a=>a.animationName).map(a=>[a.effect.target,a.effect.pseudoElement,a.animationName,a.currentTime]):[];m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b,.fhw2,.lb,.br span,.pc>b')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m');if(an.length)m.getAnimations({subtree:true}).forEach(a=>{const o=an.find(o=>o[0]===a.effect.target&&o[1]===a.effect.pseudoElement&&o[2]===a.animationName);if(o)a.currentTime=o[3];else if(a.animationName&&a.effect.getTiming().iterations!==Infinity)a.finish()})}
 addEventListener('resize',()=>{if(!TV)return;if(document.getElementById('skc'))skSize();fitTv()});
 const letters=s=>{let n=0;return s.split(' ').map(w=>`<span class="lw">${[...w].map(c=>`<span class="lt" style="--i:${n++}">${esc(c)}</span>`).join('')}</span>`).join(' ')};
 const introHtml=(k,name,rule)=>`<div class="intro"><div class="iico">${ICON[KI[k]]||ICON.night}</div><div class="iname" aria-label="${esc(name)}">${letters(name)}</div><p class="irule">${esc(rule)}</p></div>`;
@@ -140,8 +140,8 @@ function runBars(l){
 // podium: third, second, then the winner
 const winV=x=>x.k&&/s$/i.test(x.n)?' win!':' wins!';
 const podium=(l,more='')=>{l=l.slice().sort((a,b)=>b.s-a.s);const top=l.slice(0,3),rk=x=>l.filter(y=>y.s>x.s).length,t1=top.filter(x=>rk(x)===0),o=[top[1],top[0],top[2]].filter(Boolean);
- return `<div class="crown">${!l.length||l[0].s<=0?'Nobody scored. Impressive.':t1.length>1?'It\'s a draw!':esc(l[0].n)+winV(l[0])}</div><div class="pod">${o.map(x=>`<div class="pc p${rk(x)+1}">${x.av?`<div class="pav">${x.av}</div>`:''}<b>${esc(x.n)}</b><div><span>${rk(x)+1}</span><i>${x.s} point${x.s===1?'':'s'}</i></div></div>`).join('')}</div>${l.length>3?`<p class="rest">${l.slice(3,9).map(x=>`${esc(x.n)} ${x.s}`).join('  ·  ')}${l.length>9?` and ${l.length-9} more`:''}</p>`:''}${more}`};
-function finale(ok){SFX.music('');if(CALM.matches){SFX.play('win');return}const me=stage.querySelector('.pod');SFX.play('drum',2);hold1(2600);const on=()=>me&&me.isConnected;setTimeout(()=>{if(!on())return;if(!ok)return SFX.play('aww');SFX.play('win');burst();for(let i=0;i<6;i++)setTimeout(()=>on()&&FX.firework(),500+i*520)},2050);setTimeout(()=>on()&&SFX.music('lobby'),7000)}
+ return `<div class="crown">${!l.length||l[0].s<=0?'Nobody scored. Impressive.':t1.length>1?'It\'s a draw!':esc(l[0].n)+winV(l[0])}</div><div class="pod">${o.map(x=>`<div class="pc p${rk(x)+1}">${x.av?`<div class="pav">${x.av}</div>`:''}<b>${esc(x.n)}</b><div><span>${rk(x)+1}</span><i>${x.s} point${x.s===1?'':'s'}</i></div></div>`).join('')}</div>${l.length>3?`<p class="rest">${l.slice(3,9).map(x=>`<span>${x.k?'':x.av||''}${esc(x.n)} <b>${x.s}</b></span>`).join(' ')}${l.length>9?` and ${l.length-9} more`:''}</p>`:''}${more}`};
+function finale(ok,T=2050){SFX.music('');if(CALM.matches){SFX.play('win');return}const me=stage.querySelector('.pod');SFX.play('drum',T/1000-.05);hold1(T+550);const on=()=>me&&me.isConnected;setTimeout(()=>{if(!on())return;if(!ok)return SFX.play('aww');SFX.play('win');burst();for(let i=0;i<6;i++)setTimeout(()=>on()&&FX.firework(),500+i*520)},T);setTimeout(()=>on()&&SFX.music('lobby'),7000)}
 function tvEnd(){
  if(!TV.banked){TV.banked=true;TV.sc.forEach((s,i)=>{S.teams[i].s+=s});save()}
  const l=S.teams.map((t,i)=>({n:t.n,s:TV.sc[i]}));
