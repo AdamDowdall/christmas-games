@@ -84,22 +84,22 @@ const worth=()=>{if(TV.cell)return TV.cell.v;const r=rd(),p=KIND[r.k].pts;return
 const pills=(on)=>S.teams.map((t,i)=>`<button class="tp ${on(i)?'on':''}" data-tp="${i}" aria-pressed="${!!on(i)}"><span>${esc(t.n)}</span><b>${TV.sc[i]}</b></button>`).join('');
 const KC={mc:'blue',emoji:'pink',slow:'teal',before:'green',fact:'orange',near:'red',list:'gold',tune:'orange',tiles:'gold',sketch:'teal'};
 const KI={mc:'four',emoji:'emoji',slow:'slow',before:'before',fact:'fact',near:'near',list:'lot',tune:'tune',tiles:'peel',sketch:'draw'};
-const thm=()=>{const k=RM?(cq().k&&RM.ph!=='lobby'&&RM.ph!=='end'&&RM.ph!=='stand'?cq().k:''):TV&&TV.rounds&&TV.rounds.length&&TV.ph!=='stand'&&TV.ph!=='end'?rd().k:TV&&TV.cell?'mc':'';return KC[k]||(RM?'blue':TV&&(G(TV.id)||{}).c)||'green'};
+const thm=()=>{if(isP())return PI(RM.game).c;const k=RM?(cq().k&&RM.ph!=='lobby'&&RM.ph!=='end'&&RM.ph!=='stand'?cq().k:''):TV&&TV.rounds&&TV.rounds.length&&TV.ph!=='stand'&&TV.ph!=='end'?rd().k:TV&&TV.cell?'mc':'';return KC[k]||(RM?'blue':TV&&(G(TV.id)||{}).c)||'green'};
 const TVBG=`<div class="tvbg" aria-hidden="true"><i class="bm b1"></i><i class="bm b2"></i><i class="bm b3"></i><i class="bm b4"></i><i class="flr"></i><i class="blb"></i><i class="blb l2"></i></div>`;
 // the stage stays put between screens; only its contents change, and entrances play once per question
 const frame=(top,main,bar,cls='',key='')=>{
  let r=stage.querySelector('.stage.tv');
  if(!r){stage.innerHTML=`<div class="stage tv">${TVBG}<div class="tvtop"></div><div class="tvmain" id="tvm"></div><div class="tvbar"></div></div>`;r=stage.firstChild}
  const same=key&&r.dataset.key===key;r.dataset.key=key;r.className=`stage tv th-${thm()} ${cls}`;
- const [,tp,m,b]=r.children;tp.innerHTML=top+sndBtn()+'<button class="ghost" data-tv="quit">End</button>';m.className='tvmain'+(same?' still':'');m.innerHTML=main;b.innerHTML=bar;
+ const [,tp,m,b]=r.children;tp.innerHTML=top+(RM?menuBtn():sndBtn()+'<button class="ghost" data-tv="quit">End</button>');m.className='tvmain'+(same?' still':'');m.innerHTML=main;b.innerHTML=bar;
  if(!same)m.querySelectorAll('.tvq').forEach(q=>{if(!q.children.length){let n=0;q.innerHTML=q.innerHTML.split(' ').map(w=>`<span class="w" style="--i:${n++}">${w}</span>`).join(' ')}});
  fitTv();return !same};
-const slam=n=>{if(CALM.matches)return;const e=document.createElement('div');e.className='slam';e.innerHTML=`<b>${esc(n)}!</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)};
+const slam=(n,av='')=>{if(CALM.matches)return;const e=document.createElement('div');e.className='slam';e.innerHTML=`<b>${av}${esc(n)}!</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)};
 // deal the options out one by one, with a sound for each
 const deal=()=>{const me=stage.querySelector('#tvm'),k=me.innerHTML.length,n=me.querySelectorAll('.opt').length;for(let i=0;i<n;i++)setTimeout(()=>{if(document.contains(me)&&me.querySelectorAll('.opt').length===n&&!me.querySelector('.yes'))SFX.play('deal',i)},(CALM.matches?0:380)+i*110)};
 const hold1=(ms)=>{const b=stage.querySelector('.tvbar .pri');if(b&&!CALM.matches){b.disabled=true;setTimeout(()=>{b.disabled=false},ms)}};
 const isOpt=k=>k==='mc'||k==='before'||k==='fact';
-function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
+function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
 addEventListener('resize',()=>{if(!TV)return;if(document.getElementById('skc'))skSize();fitTv()});
 const letters=s=>{let n=0;return s.split(' ').map(w=>`<span class="lw">${[...w].map(c=>`<span class="lt" style="--i:${n++}">${esc(c)}</span>`).join('')}</span>`).join(' ')};
 const introHtml=(k,name,rule)=>`<div class="intro"><div class="iico">${ICON[KI[k]]||ICON.night}</div><div class="iname" aria-label="${esc(name)}">${letters(name)}</div><p class="irule">${esc(rule)}</p></div>`;
@@ -129,7 +129,7 @@ function tvR(){
 let clkEnd=0;
 function tvClock(t,done){clkEnd=Date.now()+t*1000;let lastS=t;tvTick=setInterval(()=>{const l=(clkEnd-Date.now())/1000,c=document.getElementById('clk'),s=Math.max(0,Math.ceil(l));if(c)c.style.setProperty('--p',Math.max(0,l/t));if(!c){clearInterval(tvTick);return}if(s!==lastS){lastS=s;c.textContent=s;c.classList.toggle('low',s<=5);if(s<=5&&s>0)SFX.play('tick',1)}if(l<=0){clearInterval(tvTick);tvTick=null;SFX.music('');bell(false);done()}},100)}
 // leaderboard: rows start in the old order and slide past each other to the new one
-const barRows=l=>{const mx=Math.max(1,...l.map(x=>x.s));return `<div class="bars">${l.map((x,i)=>({...x,i})).sort((a,b)=>b.s-a.s).slice(0,8).map((t,i)=>`<div class="br" data-i="${t.i}"><span>${esc(t.n)}</span><div style="width:${10+Math.max(0,t.s)/mx*50}%;background:${TC[t.i%4]};color:${t.i%4===2?'#2a1a00':'#fff'}">${t.s}</div></div>`).join('')}</div>`};
+const barRows=l=>{const mx=Math.max(1,...l.map(x=>x.s));return `<div class="bars">${l.map((x,i)=>({...x,i})).sort((a,b)=>b.s-a.s).slice(0,8).map((t,i)=>`<div class="br" data-i="${t.i}"><span>${t.av||''}${esc(t.n)}</span><div style="width:${10+Math.max(0,t.s)/mx*50}%;${t.c||`background:${TC[t.i%4]};color:${t.i%4===2?'#2a1a00':'#fff'}`}">${t.s}</div></div>`).join('')}</div>`};
 const bars=()=>barRows(S.teams.map((t,i)=>({n:t.n,s:TV.sc[i]})));
 function runBars(l){
  const rows=[...stage.querySelectorAll('.br')];if(CALM.matches||!rows.length)return;
@@ -138,8 +138,9 @@ function runBars(l){
  setTimeout(()=>rows[0]&&rows[0].isConnected&&SFX.play('whoosh'),900);
 }
 // podium: third, second, then the winner
-const podium=l=>{l=l.slice().sort((a,b)=>b.s-a.s);const top=l.slice(0,3),rk=x=>l.filter(y=>y.s>x.s).length,t1=top.filter(x=>rk(x)===0),o=[top[1],top[0],top[2]].filter(Boolean);
- return `<div class="crown">${!l.length||l[0].s<=0?'Nobody scored. Impressive.':t1.length>1?'It\'s a draw!':esc(l[0].n)+' wins!'}</div><div class="pod">${o.map(x=>`<div class="pc p${rk(x)+1}"><b>${esc(x.n)}</b><div><span>${rk(x)+1}</span><i>${x.s} point${x.s===1?'':'s'}</i></div></div>`).join('')}</div>${l.length>3?`<p class="rest">${l.slice(3,9).map(x=>`${esc(x.n)} ${x.s}`).join('  ·  ')}${l.length>9?` and ${l.length-9} more`:''}</p>`:''}`};
+const winV=x=>x.k&&/s$/i.test(x.n)?' win!':' wins!';
+const podium=(l,more='')=>{l=l.slice().sort((a,b)=>b.s-a.s);const top=l.slice(0,3),rk=x=>l.filter(y=>y.s>x.s).length,t1=top.filter(x=>rk(x)===0),o=[top[1],top[0],top[2]].filter(Boolean);
+ return `<div class="crown">${!l.length||l[0].s<=0?'Nobody scored. Impressive.':t1.length>1?'It\'s a draw!':esc(l[0].n)+winV(l[0])}</div><div class="pod">${o.map(x=>`<div class="pc p${rk(x)+1}">${x.av?`<div class="pav">${x.av}</div>`:''}<b>${esc(x.n)}</b><div><span>${rk(x)+1}</span><i>${x.s} point${x.s===1?'':'s'}</i></div></div>`).join('')}</div>${l.length>3?`<p class="rest">${l.slice(3,9).map(x=>`${esc(x.n)} ${x.s}`).join('  ·  ')}${l.length>9?` and ${l.length-9} more`:''}</p>`:''}${more}`};
 function finale(ok){SFX.music('');if(CALM.matches){SFX.play('win');return}const me=stage.querySelector('.pod');SFX.play('drum',2);hold1(2600);const on=()=>me&&me.isConnected;setTimeout(()=>{if(!on())return;if(!ok)return SFX.play('aww');SFX.play('win');burst();for(let i=0;i<6;i++)setTimeout(()=>on()&&FX.firework(),500+i*520)},2050);setTimeout(()=>on()&&SFX.music('lobby'),7000)}
 function tvEnd(){
  if(!TV.banked){TV.banked=true;TV.sc.forEach((s,i)=>{S.teams[i].s+=s});save()}
@@ -195,12 +196,14 @@ function skPaint(){const c=document.getElementById('skc');if(!c)return;const x=c
 function skDone(){const c=document.getElementById('skc');if(c)SK.it.img=c.toDataURL('image/png');tvAct('rev')}
 // ---------- wheel ----------
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const wheelBox=w=>{
+ const n=w.length,col=['#c8323a','#f2b632','#1f8f4e','#2467b8'],seg=w.map((x,i)=>{const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2,m=(i+.5)/n*360-90,c=n%4===1&&i===n-1?'#b5377a':col[i%4];
+  return `<path d="M100 100L${100+96*Math.cos(a)} ${100+96*Math.sin(a)}A96 96 0 ${n<=2?1:0} 1 ${100+96*Math.cos(b)} ${100+96*Math.sin(b)}Z" fill="${c}"/><text transform="rotate(${m} 100 100)" x="190" y="103.5" text-anchor="end" fill="${c==='#f2b632'?'#2a1a00':'#fff'}">${esc(cut(x[0],13))}</text>`}).join('');
+ return `<div class="wbox"><div class="wclip"><svg id="wsvg" viewBox="0 0 200 200" aria-hidden="true">${seg}<circle cx="100" cy="100" r="13" fill="#fff8ee"/><path d="M100 91l2.600 6 6.400.500-5 4.300 1.600 6.200-5.600-3.500-5.600 3.500 1.600-6.200-5-4.300 6.400-.500z" fill="#c8323a"/></svg></div><div class="rim">${[...Array(16)].map((_,i)=>`<i style="--r:${i*22.5}deg;--i:${i%2}"></i>`).join('')}</div><i class="ptr"></i></div>`};
 function wheel(){
  const nm=ls.get('wh','f')==='n'&&names().length>1;
  TV.w=nm?shuf(names()).slice(0,14).map(n=>[n,n]):draw(WHEEL.fam.concat(S.adult?WHEEL.adult:[])).slice(0,12).map(x=>x.split('>'));TV.a=0;TV.nm=nm;
- const n=TV.w.length,col=['#c8323a','#f2b632','#1f8f4e','#2467b8'],seg=TV.w.map((x,i)=>{const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2,m=(i+.5)/n*360-90,c=n%4===1&&i===n-1?'#b5377a':col[i%4];
-  return `<path d="M100 100L${100+96*Math.cos(a)} ${100+96*Math.sin(a)}A96 96 0 ${n<=2?1:0} 1 ${100+96*Math.cos(b)} ${100+96*Math.sin(b)}Z" fill="${c}"/><text transform="rotate(${m} 100 100)" x="190" y="103.5" text-anchor="end" fill="${c==='#f2b632'?'#2a1a00':'#fff'}">${esc(cut(x[0],13))}</text>`}).join('');
- frame(`<b>${nm?'Whose turn?':'Wheel of Forfeits'}</b><span class="sp"></span>`,`<div class="wh"><div class="wbox"><div class="wclip"><svg id="wsvg" viewBox="0 0 200 200" aria-hidden="true">${seg}<circle cx="100" cy="100" r="13" fill="#fff8ee"/><path d="M100 91l2.600 6 6.400.500-5 4.300 1.600 6.200-5.600-3.500-5.600 3.500 1.600-6.200-5-4.300 6.400-.500z" fill="#c8323a"/></svg></div><div class="rim">${[...Array(16)].map((_,i)=>`<i style="--r:${i*22.5}deg;--i:${i%2}"></i>`).join('')}</div><i class="ptr"></i></div><div class="wres" id="wres" aria-live="polite">${nm?'Spin to pick someone':'Lost a round? Spin.'}</div></div>`,'<button class="pri" data-tv="spin2" id="spb">Spin the wheel</button>');
+ frame(`<b>${nm?'Whose turn?':'Wheel of Forfeits'}</b><span class="sp"></span>`,`<div class="wh">${wheelBox(TV.w)}<div class="wres" id="wres" aria-live="polite">${nm?'Spin to pick someone':'Lost a round? Spin.'}</div></div>`,'<button class="pri" data-tv="spin2" id="spb">Spin the wheel</button>');
 }
 function spinWheel(){
  const n=TV.w.length,k=Math.floor(Math.random()*n),sv=document.getElementById('wsvg'),b=document.getElementById('spb'),res=document.getElementById('wres'),me=TV;if(!sv||b.disabled)return;b.disabled=true;res.textContent='Round it goes…';
@@ -238,7 +241,7 @@ function tvHelp(){
  app.innerHTML=`<div class="big">Put it on the telly</div>
  <div class="panel"><h3 style="margin-top:0">iPhone to a TV with AirPlay</h3><ol class="steps"><li>Put the phone and the TV on the same Wi-Fi.</li><li>Swipe down from the top-right corner to open Control Centre.</li><li>Tap Screen Mirroring (two overlapping rectangles) and pick your TV. Type the code if it shows one.</li><li>Turn off Portrait Orientation Lock, in Control Centre too.</li><li>Come back here, start a big-screen game and turn the phone sideways. It fills the telly.</li></ol><p class="note">Works with an Apple TV, and with most recent Samsung, LG, Sony and Roku TVs.</p></div>
  <div class="panel"><h3 style="margin-top:0">TV not in the list?</h3><ol class="steps"><li><b>Cable:</b> an Apple USB-C or Lightning to HDMI adapter shows the phone on any TV.</li><li><b>Laptop:</b> plug it into the TV with HDMI and open the address below. Space reveals and moves on.</li><li><b>Android phone:</b> use Smart View, Cast or Screen cast in the quick settings.</li></ol><p class="addr">adamdowdall.github.io/christmas-games</p></div>
- <div class="panel"><h3 style="margin-top:0">Who does what</h3><p style="margin:0">One person holds the phone and hosts. Everyone else watches the telly and answers with fingers, shouting or pen and paper. Answers stay hidden until the host taps Reveal, so the host can play too.</p><p style="margin:10px 0 0"><b>Stop mirroring</b> before any game marked Phone only. Those show a secret word.</p></div>
+ <div class="panel"><h3 style="margin-top:0">Who does what</h3><p style="margin:0">One person holds the phone and hosts. Everyone else watches the telly and answers with fingers, shouting or pen and paper. Answers stay hidden until the host taps Reveal, so the host can play too.</p><p style="margin:10px 0 0"><b>Stop mirroring</b> before any game marked Secret screen. Those show a secret word.</p></div>
  <button class="pri start" data-act="toHome">Pick a game</button>`;
  window.scrollTo(0,0);
 }

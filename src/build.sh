@@ -1,4 +1,4 @@
 #!/bin/sh
 # joins the source files into the single page that gets published
 cd "$(dirname "$0")"
-{ cat head.html; echo '<style>'; cat old.css new.css look.css; echo '</style>'; cat body.html qr.js pics.js data1.js data2.js games.js; sed '/^\/\/ ---------- views ----------$/,$d' core.js; cat sound.js fx.js; cat tv.js net.js room.js; sed -n '/^\/\/ ---------- views ----------$/,$p' core.js; } > ../index.html
+{ cat head.html; echo '<style>'; cat old.css new.css look.css; echo '</style>'; cat body.html qr.js pics.js data1.js data2.js data3.js games.js; sed '/^\/\/ ---------- views ----------$/,$d' core.js; cat sound.js fx.js chars.js; cat tv.js net.js party.js cards.js cards2.js party2.js room.js; sed -n '/^\/\/ ---------- views ----------$/,$p' core.js; } > ../index.html

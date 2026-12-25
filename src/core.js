@@ -37,12 +37,12 @@ const sndBtn=()=>`<button class="snd ghost" data-snd aria-label="Sound: ${SNDL[S
 const toast=t=>{let e=document.getElementById('toast');if(e)e.remove();e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1700)};
 const enter=()=>{if(!CALM.matches)app.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})};
 let CUR='';let FIL=ls.get('fil','all');
-const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Phone only</em>':''}</button>`;
+const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Secret screen</em>':''}</button>`;
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
  const secs=SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='phone'?k!=='tv':true);
  app.innerHTML=`<section class="hero">${SCENE}<div class="htx"><h2><span>What are</span> <span>we playing?</span></h2></div></section>
- <div class="cta"><button class="gold" data-act="surprise">Surprise me</button><button class="pri" data-r="joinv">Join a game</button><button class="cream" data-act="tvHelp">${ICON.tv}<span>Use the telly</span></button></div>
+ <div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
  <div class="seg" role="group" aria-label="Show">${[['all','All games'],['tv','On the telly'],['phone','On the phone']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
  ${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
@@ -51,7 +51,7 @@ function home(){
  window.scrollTo(0,0);SFX.music('');if(home.on)enter();home.on=1;
 }
 const G=id=>GAMES.find(g=>g.id===id);
-const route={set(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}},go(){const h=location.hash.slice(1),g=GAMES.find(x=>x.h===h);if(/^join(-|$)/.test(h))joinView(h.slice(5).toUpperCase().replace(/[^A-Z]/g,'').slice(0,5));else if(h==='tv')tvHelp();else if(g)setup(g.id);else home()}};
+const route={set(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}},go(){const h=location.hash.slice(1),g=GAMES.find(x=>x.h===h);if(/^join(-|$)/.test(h))joinView(h.slice(5).toUpperCase().replace(/[^A-Z]/g,'').slice(0,5));else if(h==='tv')tvHelp();else if(h==='host')hostView();else if(PMORE['p_'+h])roomSetup('p_'+h);else if(g)setup(g.id);else home()}};
 addEventListener('hashchange',()=>{roomClose();leave();stopTick();tvStop();TV=null;stage.innerHTML='';route.go()});
 function chipsFor(g){
  const list=packsOK();
@@ -60,10 +60,11 @@ function chipsFor(g){
  return `<div class="chips quick"><button data-pset="all">Everything</button><button data-pset="any">No Christmas</button><button data-pset="xmas">Christmas only</button></div><div id="packs"><div class="chips">${list.filter(p=>!p.x).map(chip).join('')}</div><p class="note lab">Christmas</p><div class="chips">${list.filter(p=>p.x).map(chip).join('')}</div></div>`;
 }
 const teamLine=()=>S.teams.length?`<div class="panel turn">Up next: <strong>${esc(S.teams[S.turn%S.teams.length].n)}</strong><button class="ghost" data-act="nextTeam">Skip to next team</button></div>`:'';
-function setup(id){
+function setup(id){setup0(id);if(ONPH[id]){const b=app.querySelector('.big');if(b)b.insertAdjacentHTML('afterend',`<button class="gold start onph" data-r="ph" data-v="${id}">${ICON.phones}<span>Everyone on their own phone</span></button>`)}}
+function setup0(id){
  const g=G(id);if(CUR!==id||back.hidden)setTimeout(enter,0);CUR=id;SFX.music('');back.hidden=false;stopTick();roomClose();leave();tvStop();TV=null;stage.innerHTML='';
  route.set(g.h);
- if(g.type==='tv')return id==='room'?roomSetup():tvSetup(id);
+ if(g.type==='tv')return id==='room'||PG[id]?roomSetup(id):tvSetup(id);
  if(g.type==='tools')return tools();
  if(g.type==='deck')return deckStart(id);
  if(g.type==='pud')return pudSetup();
