@@ -3,7 +3,7 @@
 const isP=()=>!!RM&&RM.game!=='room';
 const allOf=(...o)=>{const ks=['fam','kids'].concat(S.adult?['adult']:[]);return ks.flatMap(k=>mixOf((o[1]||{})[k],o[0][k]))};
 const some=(l,n)=>{l=draw(l).slice(0,n);l.forEach(x=>S.seen[x]=1);return l};
-const liveIds=()=>pid().filter(live),turnOf=()=>{const c=RM.tc=RM.tc||{},l=liveIds().sort((a,b)=>RM.pl[a].t-RM.pl[b].t),h=l.map(i=>c[i]).filter(x=>x!=null),mn=PG[RM.game].turns||!h.length?0:Math.min(...h);l.forEach(i=>{if(c[i]==null)c[i]=mn});const w=l.sort((a,b)=>c[a]-c[b])[0]||pid()[0];c[w]=(c[w]||0)+1;return w};
+const liveIds=()=>pid().filter(live),turnOf=()=>{const c=RM.tc=RM.tc||{},l=liveIds().sort((a,b)=>RM.pl[a].t-RM.pl[b].t),h=l.map(i=>c[i]).filter(x=>x!=null),mn=PG[RM.game].turns||!h.length?0:Math.min(...h);l.forEach(i=>{if(c[i]==null)c[i]=mn});if(!PG[RM.game].turns)l.forEach(i=>{const o=l.filter(j=>j!==i).map(j=>c[j]);if(o.length)c[i]=Math.max(c[i],Math.min(...o)-1)});const lj=RM.g.j||RM.g.a,w=l.sort((a,b)=>c[a]-c[b]||(a===lj)-(b===lj))[0]||pid()[0];c[w]=(c[w]||0)+1;return w};
 const won=(id,p)=>{if(RM.pl[id]&&p){RM.won[id]=(RM.won[id]||0)+p;RM.pl[id].s+=p}};
 const tidy=(t,n=60)=>{t=String(t||'').replace(/\s+/g,' ').trim().slice(0,n).replace(/[.\s]+$/,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const numOf=t=>{const m=String(t).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN};
@@ -122,7 +122,7 @@ function pgGo(){
 function pgAct(id,m){
  const R=RM;if(m.n!==R.n||!R.pl[id])return;R.sq=R.sq||{};const key=m.n+':'+m.s,ks=(R.sk=R.sk||{})[id]=(R.sk[id]||[]).slice(-14);if(ks.includes(key))return rCast();ks.push(key);R.sq[id]=key;
  const e=PG[R.game].act(id,String(m.a||''),m.v);if(m.n!==R.n)return;R.er[id]=e||'';
- if(!e&&R.need.includes(id)&&!R.got[id]){R.got[id]=1;if(!['p_sketch'].includes(R.game))SFX.play('lock');if(allIn())setTimeout((n=>()=>RM===R&&R.n===n&&allIn()&&PG[R.game].time())(R.n),750)}
+ if(!e&&R.need.includes(id)&&!R.got[id]){R.got[id]=1;if(!['p_sketch'].includes(R.game))SFX.play('lock');if(allIn()&&(R.fa=Date.now()))setTimeout((n=>()=>RM===R&&R.n===n&&allIn()&&PG[R.game].time())(R.n),750)}
  pgSync();
 }
 const allIn=()=>{const l=(RM.need||[]).filter(i=>RM.pl[i]&&live(i));return !RM.frz&&l.length>0&&l.every(i=>RM.got[i])&&!['judge','last'].includes(RM.ph)};
@@ -135,7 +135,7 @@ function pgState(){
 function pgHost(){const m=JSON.parse(JSON.stringify(pgState()));keep();SFX.music(['show','end','race','bomb','how','twist','awards'].includes(m.ph)?(m.ph==='race'?'race':''):m.ph==='stand'||m.ph==='secret'||m.ph==='draw'?'lobby':'think');RM.ctx.end=RM.end;pgPaint(stage,RM.ctx,m,RM.me?'me':null,true)}
 function pgTick(){const R=RM,P=PG[R.game];if(holdOn())return;if(['lobby','stand','end','show'].includes(R.ph))return;if(R.ph==='how'){if(Date.now()>R.end)P.begin();return}if(P.tick&&R.ph==='bomb'){P.tick();return}
  // someone's phone has dropped out: don't let the room wait for it
- if(Date.now()-(R.ck||0)>1000){R.ck=Date.now();if(R.up&&Date.now()-R.at>2500){if(allIn())return P.time();const a=R.g&&(R.g.a||R.g.j);if(a&&(R.game==='p_cards'?!R.pl[a]||!live(a):R.pl[a]&&!live(a))&&liveIds().length){if(R.game==='p_cards'&&R.ph==='judge')return P.crowd();if(['ready','tell','spin','choose'].includes(R.ph)){R.g.a=turnOf();if(R.g.q)R.g.q=PG.p_ban.whoG();if(R.ph==='choose'||R.ph==='tell')R.need=R.ph==='choose'?[R.g.a]:[];pgSync()}else if(['draw','perf','lift','dare'].includes(R.ph)){toast(`${pn(a)} has gone. Moving on.`);return P.time()}}}}
+ if(Date.now()-(R.ck||0)>1000){R.ck=Date.now();if(R.up&&Date.now()-R.at>2500){if(allIn()&&Date.now()-(R.fa||0)>700)return P.time();const a=R.g&&(R.g.a||R.g.j);if(a&&!(R.pl[a]&&live(a))&&liveIds().length){if(R.game==='p_cards'&&R.ph==='judge')return P.crowd();if(['ready','tell','spin','choose'].includes(R.ph)){R.g.a=turnOf();if(R.g.q)R.g.q=PG.p_ban.whoG();if(R.ph==='choose'||R.ph==='tell')R.need=R.ph==='choose'?[R.g.a]:[];pgSync()}else if(['draw','perf','lift','dare'].includes(R.ph)){toast(`${pn(a)} has gone. Moving on.`);return P.time()}}}}
  if(!R.end)return;const l=R.end-Date.now(),s=Math.ceil(l/1000);if(s!==R.ls){R.ls=s;if(s<=5&&s>0&&R.ph!=='race'&&R.ph!=='twist')SFX.play('tick',1)}if(l<=0){R.end=0;P.time()}}
 // ---- painting: each part of the screen only changes when its own content does, so typing is never interrupted ----
 function pgPaint(box,x,m,id,host){
