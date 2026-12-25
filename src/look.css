@@ -294,3 +294,21 @@ body:has(.stage) #snow,body:has(.stage) #lights{display:none}
 .avs .av{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);overflow:visible;margin:0}
 /* two-across tiles: the label sits under the words, so it never covers the picture */
 @media(max-width:520px){.grid .tile:not(.wide):not(:last-child:nth-child(odd)) em{position:static;margin-top:auto;align-self:flex-start;order:9}.grid .tile:not(.wide):not(:last-child:nth-child(odd)) small{margin-bottom:10px}}
+
+.hero .scene.scene{height:100%}
+img.scene{object-fit:cover;object-position:50% 100%;pointer-events:none}
+/* wide screens: the scene sits lower and the title runs along the sky in one line */
+@media(min-width:640px){
+.hero{height:min(62vw,74vh);-webkit-mask:linear-gradient(#000 93%,transparent);mask:linear-gradient(#000 93%,transparent)}
+.hero .scene.scene{inset:0 0 auto;height:calc(100% + 5.25vw)}
+.hero .htx{left:0;right:0;top:min(3vw,28px);text-align:center;padding:0 16px}
+.hero h2.go{margin:0 auto;font-size:min(8.4vw,11vh,92px);white-space:nowrap}
+.hero h2.go span{display:inline-block}.hero h2.go span+span{margin-left:.25em}
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:480px){
+.hero{height:35vw;max-height:300px;-webkit-mask:linear-gradient(#000 93%,transparent);mask:linear-gradient(#000 93%,transparent)}
+.hero .scene.scene{inset:0 0 auto;height:calc(100% + 5.25vw)}
+.hero .htx{left:0;right:0;top:8px;text-align:center;padding:0}
+.hero h2.go{margin:0 auto;font-size:min(4.5vw,38px);white-space:nowrap}
+.hero h2.go span{display:inline-block}.hero h2.go span+span{margin-left:.25em}
+}
