@@ -294,7 +294,7 @@ function pudGo(){
  wake(true);bell(true);const dur=18000+Math.random()*32000,t0=Date.now();PD.end=t0+dur;let next=0;
  const c=PD.cats[PD.i%PD.cats.length];
  stage.innerHTML=`<div class="stage"><div class="bar"><b>Pass the Pudding</b><button class="ghost" data-act="pudStop">Stop</button></div>
- <div class="card"><div class="q pq9">${esc(c)}</div><button class="pudbtn" id="pb" data-act="pudPass" aria-label="Pass">${pudSvg}<span>Pass!</span></button><p class="hint">The fuse is lit…</p></div></div>`;
+ <div class="card"><div class="q pq9">${esc(c)}</div><button class="pudbtn" id="pb" data-act="pudPass" aria-label="Pass">${pudSvg}<span>Pass!</span></button><p class="hint">The fuse is lit… Bad answer? Hand it back!</p></div></div>`;
  stopTick();tick=setInterval(()=>{const now=Date.now(),left=PD.end-now;if(left<=0){stopTick();pudBang();return}const f=(now-t0)/dur;if(now>=next){beep(520+f*520,.05,'square');next=now+Math.max(110,650*(1-f))}},30);
 }
 function pudBang(){
