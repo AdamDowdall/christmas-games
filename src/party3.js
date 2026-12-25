@@ -1,0 +1,52 @@
+// ---------- the whole evening: running champion, votes for the next game, who's here ----------
+const RMO={v:''},rmd=()=>RMO.v||ls.get('rmode','mix');
+PG.p_crown={min:1,len:[1,1],items:()=>[{}],rule:'',begin(){},act(){return 'x'},time(){},view(){return {}},html(){return {b:''}}};
+// tonight's table: 3 points for winning a game, 2 for second, 1 for third
+function rBank(){const R=RM;if(!R||R.game==='p_crown'||R.bk===R.n)return;R.bk=R.n;R.night=R.night||{};R.pld=R.pld||{};R.pld[R.game]=1;const l=pid(),mx=l.map(i=>R.pl[i].s);
+ if(l.length>1&&mx.some(s=>s>0)){R.ng=(R.ng||0)+1;l.forEach(i=>{const s=R.pl[i].s,k=mx.filter(x=>x>s).length,o=R.night[i]=R.night[i]||{p:0};o.n=R.pl[i].n;o.av=R.pl[i].av;if(s>0&&k<3)o.p+=3-k})}
+ R.nx=nextUp();R.nv={}}
+const nightTop=()=>RM.ng>1?Object.values(RM.night).filter(x=>x.p).sort((a,b)=>b.p-a.p).slice(0,5).map(x=>[x.n,x.av,x.p]):0;
+const nightHtml=l=>Array.isArray(l)&&l.length?`<div class="nite"><b>Tonight so far</b>${l.map(x=>`<span>${avSvg(x[1])}${esc(x[0])} <i>${+x[2]||0}</i></span>`).join('')}</div>`:'';
+const minOf=g=>PG[g]?PG[g].min:1;
+const nextUp=()=>{const n=liveIds().length,l=shuf(GSEC.flatMap(x=>x[1])).filter(g=>g!==RM.game&&minOf(g)<=n);return l.sort((a,b)=>(RM.pld[a]||0)-(RM.pld[b]||0)).slice(0,3)};
+const nxCount=()=>(RM.nx||[]).map(k=>[k,Object.values(RM.nv||{}).filter(v=>v===k).length]);
+const nxHtml=(l,mine,boss)=>{if(!Array.isArray(l)||!l.length)return '';l=l.filter(x=>x[0]==='room'||PG[x[0]]);const t=l.slice().sort((a,b)=>b[1]-a[1])[0];
+ return `<div class="nxv"><p>What next? Tap to vote</p><div>${l.map(([k,c])=>{const g=PI(k);return `<button class="c-${g.c}" data-r="nv" data-v="${k}" aria-pressed="${mine===k}">${ICON[g.ic]}<span>${g.name}</span>${c?`<i>${+c||0}</i>`:''}</button>`}).join('')}</div>${boss&&t&&t[1]?`<button class="gold" data-r="setg" data-v="${t[0]}">Play ${PI(t[0]).name}</button>`:''}</div>`};
+const nxPaint=()=>{const e=document.querySelector('.nxv');if(!e)return;const h=PJ?nxHtml(PJ.st.nx,PJ.nv,PJ.st.cap===PJ.id):nxHtml(nxCount(),RM.nv.me,true);if(h&&e.outerHTML!==h)e.outerHTML=h};
+// rounds that divide fairly between the players, so nobody sits out or goes twice as often
+const evenOut=(n,p)=>{if(p<2||n%p===0)return n;if(p>n)return p;const up=Math.ceil(n/p)*p;return up-n<=n*.3?up:Math.floor(n/p)*p};
+// one person who comes back on a different browser gets their old seat and score
+function seatSwap(a,b){const R=RM,sub=o=>o==null||typeof o!=='object'?o===a?b:o:JSON.parse(JSON.stringify(o).split(`"${a}"`).join(`"${b}"`).split(`:${a}"`).join(`:${b}"`));
+ const P=R.pl[a];delete R.pl[a];R.pl[b]=P;['g','need','got','won','ans','out','who','night','tc','gc','nv','sq','er'].forEach(k=>{if(R[k]!==undefined)R[k]=sub(R[k])})}
+const kick=id=>{if(!RM||!RM.pl[id]||id==='me')return;const n=pn(id);RM.net&&RM.net.send({t:'out',k:id});delete RM.pl[id];if(RM.need)RM.need=RM.need.filter(i=>i!==id);toast(`${n} removed`);rDraw();rCast()};
+const askM=(t,p,a,b)=>{modal.innerHTML=`<div class="modal"><div role="alertdialog" aria-label="${esc(t)}"><h3 style="margin-top:0">${esc(t)}</h3><p>${esc(p)}</p><div class="row"><button class="pri" data-r="chx">${b}</button>${a}</div></div></div>`};
+// where the lobby stands: greys out anyone whose phone has gone, and says how many more are needed
+const lobStart=()=>{const n=liveIds().length,k=(isP()?minOf(RM.game):1)-n;return k>0?`<button class="pri" data-r="go" disabled>Needs ${k} more player${k>1?'s':''}</button>`:`<button class="pri" data-r="go">Start with ${n} player${n===1?'':'s'}</button>`};
+const roomOpt=()=>{const m=rmd(),l=ls.get('len_room',0);modal.innerHTML=`<div class="modal"><div role="dialog" aria-label="Buzzer Night options"><h3 style="margin-top:0">What to play</h3><div class="chips">${Object.entries({...RMODE,...(RONE[m]?{[m]:RONE[m]}:{})}).map(([k,n])=>`<button class="chip" data-r="mode" data-v="${k}" aria-pressed="${m===k}">${n}</button>`).join('')}</div><h3>Length</h3><div class="chips">${['Quick','Full'].map((n,i)=>`<button class="chip" data-r="rln" data-v="${i}" aria-pressed="${l===i}">${n} (${rCount(m,i)} questions)</button>`).join('')}</div>${teamSetup()}<div class="row"><button class="pri" data-r="rox">Done</button></div></div></div>`};
+const roomOptDone=()=>{modal.innerHTML='';if(!RM)return;RM.mode=rmd();const on=ls.get('rteam',false),l=rTeams();if(!on)RM.tm=null;else{RM.tm=l.map((n,i)=>({n:n.trim()||'Team '+(i+1),s:0,ps:0}));const ids=pid();if(new Set(ids.map(i=>RM.pl[i].tm||0)).size<2||ids.some(i=>(RM.pl[i].tm||0)>=l.length))ids.forEach((i,k)=>RM.pl[i].tm=k%l.length)}rDraw();rCast()};
+const optLab=()=>`${(RMODE[RM.mode]||RONE[RM.mode]||'').replace(/^The big/,'Big')}, ${['quick','full'][ls.get('len_room',0)]}${RM.tm?', teams':''}`;
+// family facts for Fibbers: true stories about the people in the room, kept on this phone only
+const famFib=()=>String(ls.get('ffib','')).split('\n').map(x=>{const i=x.lastIndexOf('=');if(i<1)return 0;const q=x.slice(0,i).trim().replace(/_{2,}/,'____').slice(0,140),a=x.slice(i+1).trim().slice(0,40);return a&&q.split('____').length===2?{q,a,d:[]}:0}).filter(Boolean);
+const famBox=()=>`<label class="fld" for="ffib">Family facts<textarea id="ffib" rows="4" maxlength="6000" placeholder="Gran once danced with ____ = Cliff Richard&#10;Dad's first car was called ____ = Doris">${esc(ls.get('ffib',''))}</textarea></label><p class="note">True stories about people in the room, one per line: the fact with four underscores for the gap, then = and the real answer. They get mixed in first. Saved only on this phone.</p>`;
+const famModal=()=>{modal.innerHTML=`<div class="modal"><div role="dialog" aria-label="Family facts"><h3 style="margin-top:0">Make it personal</h3>${famBox()}<div class="row"><button class="pri" data-r="nlx">Done</button></div></div></div>`};
+addEventListener('input',e=>{if(e.target.id==='ffib')ls.set('ffib',e.target.value)});
+{const F=PG.p_fib,i0=F.items;F.items=n=>{const f=draw(famFib().map(x=>JSON.stringify(x))).slice(0,Math.ceil(n*.6));f.forEach(x=>S.seen[x]=1);return shuf([...f.map(x=>JSON.parse(x)),...i0(n)].slice(0,n))}}
+// read a card out in the phone's own voice, with a beat before the punchline
+const say=(q,a)=>{try{const y=window.speechSynthesis;if(!y)return;y.cancel();const v=y.getVoices().filter(x=>/^en[-_]GB/i.test(x.lang)),t=document.createElement('i');t.innerHTML=nlFill(q,a);const s=t.textContent.replace(/_{2,}/g,'blank'),u=new SpeechSynthesisUtterance(s);u.lang='en-GB';if(v.length)u.voice=v.find(x=>/daniel|arthur|kate|serena/i.test(x.name))||v[0];u.rate=.92;u.pitch=.95;y.speak(u)}catch(e){}};
+// laughing faces that fly up everyone's screen
+const haUp=av=>{const s=stage.querySelector('.stage.pg');if(!s||CALM.matches)return;for(let i=0;i<3;i++){const e=document.createElement('div');e.className='ha';e.style.cssText=`left:${8+Math.random()*78}%;animation-delay:${i*.09}s;--r:${(Math.random()-.5)*50}deg`;e.innerHTML=avSvg(av)+'<b>Ha!</b>';s.appendChild(e);setTimeout(()=>e.remove(),1900)}};
+// the night's best cards as a picture to share
+async function bestPic(h){const W=1080,cv=document.createElement('canvas'),g=cv.getContext('2d'),L=[];cv.width=W;g.font='800 46px Nunito,sans-serif';
+ for(const [q,t] of h){const d=document.createElement('i');d.innerHTML=nlFill(q,t);const ws=[];d.childNodes.forEach(n=>String(n.textContent).split(/(\s+)/).filter(Boolean).forEach(w=>ws.push([w,n.nodeType===1])));const ln=[[]];let x=0;ws.forEach(w=>{const k=g.measureText(w[0]).width;if(x+k>W-200&&w[0].trim()){ln.push([]);x=0}if(!x&&!w[0].trim())return;ln[ln.length-1].push([...w,x]);x+=k});L.push(ln)}
+ const H=230+L.reduce((a,l)=>a+l.length*62+150,0)+40;cv.height=H;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b4a78');bg.addColorStop(1,'#071a33');g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle='#ffd257';g.font='400 74px "Lilita One",sans-serif';g.fillText('Tonight\'s finest work',60,130);let y=190;
+ L.forEach((ln,i)=>{const bh=ln.length*62+110;g.fillStyle='#17121f';g.beginPath();g.roundRect?g.roundRect(60,y,W-120,bh,34):g.rect(60,y,W-120,bh);g.fill();g.font='800 46px Nunito,sans-serif';ln.forEach((r,k)=>r.forEach(([w,c,x])=>{g.fillStyle=c?'#ffd257':'#fff';g.fillText(w,100+x,y+72+k*62)}));g.font='700 32px Nunito,sans-serif';g.fillStyle='#cfd8e0';g.fillText(h[i][3]||'',100,y+bh-24);y+=bh+40});
+ cv.toBlob(async b=>{if(!b)return;const f=new File([b],'naughty-list.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e&&e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)},'image/png')}
+// nobody on the line: hold the clocks and say so, rather than playing on alone
+const alone=()=>{const R=RM,o=pid().filter(i=>i!=='me');return !!(R&&o.length&&!R.solo&&['lobby','end','stand','show','rev'].indexOf(R.ph)<0&&(!R.up||o.every(i=>Date.now()-R.pl[i].seen>9000)))};
+const holdOn=()=>{const R=RM,now=Date.now(),dt=Math.min(1000,now-(R.tk0||now));R.tk0=now;const a=alone();if(!a){if(R.frz){R.frz=0;pauseBar('');rCast()}if(R.solo&&pid().some(i=>i!=='me'&&now-R.pl[i].seen<5000))R.solo=0;return false}
+ if(!R.frz){R.frz=now;pauseBar(R.up?'Waiting for the other phones…':'Your connection dropped. Reconnecting…','<button class="cream" data-r="solo2">Carry on</button>')}if(R.end)R.end+=dt;if(R.t0)R.t0+=dt;if(R.g&&R.g.bang){R.g.bang+=dt;R.g.at+=dt}if(R.ctx)R.ctx.end=R.end;return true};
+const pauseBar=(t,x='',av=null)=>{let e=document.getElementById('hold');if(!t){if(e)e.remove();return}const h=`${av==null?'':`<span class="zz">${avSvg(av)}</span>`}<b>${t}</b>${x}`;if(!e){e=document.createElement('div');e.id='hold';e.setAttribute('role','status');document.body.appendChild(e)}if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+// the front page
+const lastJ=()=>{const l=ls.get('lastj',null);return l&&/^[A-Z]{5}$/.test(l.code)&&Date.now()-l.at<108e5?l:null};
+const backIn=()=>{if(!canLink())return '';const h=oldRoom(),l=lastJ();return h?`<button class="gold start back1" data-r="resume">Carry on with room ${esc(h.code)}</button>`:l?`<button class="gold start back1" data-r="rejoin">Back to room ${esc(l.code)}</button>`:''};
+const mTile=(id,i)=>{const g=G(id),p=PI(id),n=minOf(id);return `<button style="--i:${Math.min(i,9)}" class="tile c-${p.c}" data-r="phx" data-v="${id}"><span class="ti">${ICON[p.ic]}</span><b>${p.name}</b><small>${g?g.d:PG[id].rule.split('. ')[0]+'.'}</small>${n>2?`<em>${n} or more players</em>`:''}</button>`};

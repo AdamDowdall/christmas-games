@@ -6,17 +6,19 @@ function mqtt(url,topic,onMsg,onState){
  const str=s=>{const b=te.encode(s);return [b.length>>8,b.length&255,...b]};
  const pkt=(h,body)=>{const l=[];let n=body.length;do{let b=n%128;n=Math.floor(n/128);l.push(n?b|128:b)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);return o};
  const me={ok:false,pub(t,b){if(!me.ok)return;const h=str(t),o=new Uint8Array(h.length+b.length);o.set(h);o.set(b,h.length);try{ws.send(pkt(0x30,o))}catch(e){}},
-  close(){dead=true;clearInterval(ping);clearTimeout(guard);try{ws&&ws.close()}catch(e){}},kick(){if(!dead&&(!ws||ws.readyState>1)){wait=1000;open()}}};
+  close(){dead=true;clearInterval(ping);clearTimeout(guard);try{ws&&ws.close()}catch(e){}},kick(){if(dead)return;if(!ws||ws.readyState>1){wait=1000;return open()}if(me.ok)probe()}};
+ // phones that sleep or swap from Wi-Fi to 4G leave dead connections behind that still look open: ask, and reopen if nothing comes back
+ let last=0;const drop=()=>{const o=ws;ws=null;clearInterval(ping);try{o&&o.close()}catch(e){}set(false);if(!dead){wait=1000;open()}},probe=()=>{const s=ws,t=Date.now();try{s.send(new Uint8Array([0xC0,0]))}catch(e){}setTimeout(()=>{if(s===ws&&me.ok&&last<t)drop()},3000)};
  const set=v=>{if(me.ok!==v){me.ok=v;onState()}};
  function open(){
   if(dead)return;clearTimeout(guard);let s;try{s=ws=new WebSocket(url,'mqtt')}catch(e){return}
   s.binaryType='arraybuffer';buf=new Uint8Array(0);guard=setTimeout(()=>{if(!me.ok&&s===ws)s.close()},8000);
   s.onopen=()=>s.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('xg'+Math.random().toString(36).slice(2,14))]));
-  s.onmessage=e=>{if(s!==ws)return;const d=new Uint8Array(e.data),j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);buf=j;
+  s.onmessage=e=>{if(s!==ws)return;last=Date.now();const d=new Uint8Array(e.data),j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);buf=j;
    for(;;){let i=1,n=0,m=1,b;if(buf.length<2)return;do{if(i>=buf.length)return;b=buf[i++];n+=(b&127)*m;m*=128}while(b&128&&i<5);if(n>65536){s.close();return}if(buf.length<i+n)return;
     const ty=buf[0]>>4,p=buf.slice(i,i+n);buf=buf.slice(i+n);
     if(ty===2){if(p[1]!==0){s.close();return}s.send(pkt(0x82,[0,1,...str(topic),0]))}
-    if(ty===9){wait=1000;clearInterval(ping);ping=setInterval(()=>{try{s.send(new Uint8Array([0xC0,0]))}catch(e){}},25000);set(true)}
+    if(ty===9){wait=1000;clearInterval(ping);ping=setInterval(probe,8000);set(true)}
     if(ty===3){const tl=p[0]<<8|p[1];onMsg(p.slice(2+tl))}}};
   s.onclose=()=>{if(s!==ws)return;clearInterval(ping);set(false);if(!dead)setTimeout(()=>{if(s===ws)open()},wait=Math.min(8000,wait*1.6))};
   s.onerror=()=>{try{s.close()}catch(e){}};

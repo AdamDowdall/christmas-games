@@ -108,7 +108,7 @@ textarea{width:100%;min-height:120px;background:var(--bg);border:2px solid #2b63
 .snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(30px,105vh,0)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.roll,.flash-ok,.flash-no{animation:none}}
-main,header{position:relative;z-index:1}
+main{position:relative;z-index:1}
 .word{overflow-wrap:normal;word-break:normal;hyphens:none}
 .card{min-height:0;overflow:hidden}
 .stage{overflow-y:auto}.fh2{overflow:hidden}

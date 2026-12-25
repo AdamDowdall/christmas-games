@@ -1,16 +1,19 @@
 // ---------- state ----------
 const ls={get(k,d){try{const v=localStorage.getItem('xg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('xg_'+k,JSON.stringify(v))}catch(e){}}};
-const S={adult:ls.get('adult',false),teams:ls.get('teams',[{n:'Team Tinsel',s:0},{n:'Team Sprout',s:0}]),turn:ls.get('turn',0),sel:ls.get('sel',{}),secs:ls.get('secs',{}),names:ls.get('names','Mum\nDad\nGran\nAlfie\nPoppy\nUncle Rob'),seen:{}};
-const save=()=>{ls.set('teams',S.teams);ls.set('turn',S.turn);ls.set('sel',S.sel);ls.set('secs',S.secs);ls.set('names',S.names);ls.set('adult',S.adult)};
+const S={adult:ls.get('adult',false),teams:ls.get('teams',[{n:'Team Tinsel',s:0},{n:'Team Sprout',s:0}]),turn:ls.get('turn',0),sel:ls.get('sel',{}),secs:ls.get('secs',{}),names:ls.get('names','Mum\nDad\nGran\nAlfie\nPoppy\nUncle Rob'),seen:null};
+// what has already come up, newest last, so tomorrow night starts with fresh questions
+{let n=0;const o={};ls.get('seen',[]).forEach(x=>o[x]=++n);S.seen=new Proxy(o,{set(t,x){delete t[x];t[x]=++n;return true}})}
+let seenT=0;const save=()=>{clearTimeout(seenT);seenT=setTimeout(()=>ls.set('seen',Object.keys(S.seen).slice(-2500)),400);ls.set('teams',S.teams);ls.set('turn',S.turn);ls.set('sel',S.sel);ls.set('secs',S.secs);ls.set('names',S.names);ls.set('adult',S.adult)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=document.getElementById('app'),stage=document.getElementById('stage'),modal=document.getElementById('modal'),back=document.getElementById('back'),adultBtn=document.getElementById('adultBtn');
 const packsOK=()=>PACKS.filter(p=>p.k!=='adult'||S.adult);
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-let lock=null;const wake=async on=>{try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}};
+let lock=null;const wake=async on=>{try{if(on&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(lock){lock.release();lock=null}}catch(e){}};
+document.addEventListener('pointerup',()=>{if((RM||PJ)&&!lock)wake(true)});
 let tick=null;const stopTick=()=>{clearInterval(tick);tick=null};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s)};
-const draw=w=>{const seen=S.seen;return shuf(w).sort((a,b)=>(seen[a]?1:0)-(seen[b]?1:0))};
+const draw=w=>{const seen=S.seen;return shuf(w).sort((a,b)=>(seen[a]||0)-(seen[b]||0))};
 
 // ---------- views ----------
 const SCENE=(()=>{const pine=(x,y,s,f,g)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-60Q8-42 20-34 13-33 11-34 18-20 30-12 21-11 18-13 26 2 40 10 20 17 0 17T-40 10Q-26 2-18-13-21-11-30-12-18-20-11-34-13-33-20-34-8-42 0-60z" fill="${f}"/><path d="M0-60Q8-42 20-34 13-33 11-34 18-20 30-12 21-11 18-13 26 2 40 10 20 17 0 17z" fill="${g}"/></g>`;
@@ -36,16 +39,16 @@ const SNDL=['Silent','Sound effects only','Sound and music'];
 const sndBtn=()=>`<button class="snd ghost" data-snd aria-label="Sound: ${SNDL[SFX.mode]}">${sndIc()}</button>`;
 const toast=t=>{let e=document.getElementById('toast');if(e)e.remove();e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1700)};
 const enter=()=>{if(!CALM.matches)app.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})};
-let CUR='';let FIL=ls.get('fil','all');
+let CUR='';let FIL=ls.get('fil','all');if(!['all','one','multi','tv'].includes(FIL))FIL='all';
 const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Secret screen</em>':''}</button>`;
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
- const secs=SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='phone'?k!=='tv':true);
+ const secs=FIL==='multi'?[]:SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='one'?k!=='tv'&&k!=='net':true),twin=['p_elf','p_sketch','p_point'];
  app.innerHTML=`<section class="hero">${SCENE}<div class="htx"><h2><span>What are</span> <span>we playing?</span></h2></div></section>
- <div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
+ ${backIn()}<div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
- <div class="seg" role="group" aria-label="Show">${[['all','All games'],['tv','On the telly'],['phone','On the phone']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
- ${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
+ <div class="seg" role="group" aria-label="Show">${[['all','All'],['multi','Everyone\'s phones'],['one','One phone'],['tv','Telly']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
+ ${FIL==='multi'?GSEC.map(([t,l])=>`<h3 class="sec">${t}</h3><div class="grid">${l.map(mTile).join('')}</div>`).join(''):''}${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k&&!twin.includes(g.id)).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
  <p class="mode">${S.adult?'Grown-ups mode is on: cheeky packs, forfeits and questions are mixed in.':'Family mode. Tap Grown-ups at the top for cheeky 18+ extras.'}</p>`;
  route.set('');
  window.scrollTo(0,0);SFX.music('');if(home.on)enter();home.on=1;
@@ -60,7 +63,7 @@ function chipsFor(g){
  return `<div class="chips quick"><button data-pset="all">Everything</button><button data-pset="any">No Christmas</button><button data-pset="xmas">Christmas only</button></div><div id="packs"><div class="chips">${list.filter(p=>!p.x).map(chip).join('')}</div><p class="note lab">Christmas</p><div class="chips">${list.filter(p=>p.x).map(chip).join('')}</div></div>`;
 }
 const teamLine=()=>S.teams.length?`<div class="panel turn">Up next: <strong>${esc(S.teams[S.turn%S.teams.length].n)}</strong><button class="ghost" data-act="nextTeam">Skip to next team</button></div>`:'';
-function setup(id){setup0(id);if(ONPH[id]){const b=app.querySelector('.big');if(b)b.insertAdjacentHTML('afterend',`<button class="gold start onph" data-r="ph" data-v="${id}">${ICON.phones}<span>Everyone on their own phone</span></button>`)}}
+function setup(id){setup0(id);if(ONPH[id]){const b=app.querySelector('.big');if(b){const s=[...app.querySelectorAll('button.start')].find(x=>x.dataset.act||x.dataset.tvgo),go=s&&/^Start|^Pick a letter/.test(s.textContent.trim());b.insertAdjacentHTML('afterend',`<div class="way2 ${go?'':'way1'}">${go?`<button class="pri" data-r="solo">${ICON.fh}<span>${s.dataset.tvgo?'Play on this screen':'Play on this phone'}</span></button>`:''}<button class="gold onph" data-r="ph" data-v="${id}">${ICON.phones}<span>Everyone on their own phone</span></button></div>`)}}}
 function setup0(id){
  const g=G(id);if(CUR!==id||back.hidden)setTimeout(enter,0);CUR=id;SFX.music('');back.hidden=false;stopTick();roomClose();leave();tvStop();TV=null;stage.innerHTML='';
  route.set(g.h);
@@ -286,8 +289,8 @@ function pudReady(){
 function pudGo(){
  wake(true);bell(true);const dur=18000+Math.random()*32000,t0=Date.now();PD.end=t0+dur;let next=0;
  const c=PD.cats[PD.i%PD.cats.length];
- stage.innerHTML=`<div class="stage"><div class="bar"><b>${esc(c)}</b><button class="ghost" data-act="pudStop">Stop</button></div>
- <div class="card"><button class="pudbtn" id="pb" data-act="pudPass" aria-label="Pass">${pudSvg}<span>Pass!</span></button><p class="hint">The fuse is lit…</p></div></div>`;
+ stage.innerHTML=`<div class="stage"><div class="bar"><b>Pass the Pudding</b><button class="ghost" data-act="pudStop">Stop</button></div>
+ <div class="card"><div class="q pq9">${esc(c)}</div><button class="pudbtn" id="pb" data-act="pudPass" aria-label="Pass">${pudSvg}<span>Pass!</span></button><p class="hint">The fuse is lit…</p></div></div>`;
  stopTick();tick=setInterval(()=>{const now=Date.now(),left=PD.end-now;if(left<=0){stopTick();pudBang();return}const f=(now-t0)/dur;if(now>=next){beep(520+f*520,.05,'square');next=now+Math.max(110,650*(1-f))}},30);
 }
 function pudBang(){
@@ -354,7 +357,7 @@ const tool=h=>{document.getElementById('tool').innerHTML=h};
 function tScore(){
  tool(`${S.teams.map((t,i)=>`<div class="team"><input id="tn${i}" value="${esc(t.n)}" data-tn="${i}" aria-label="Team name"><button data-sc="${i}:-1" aria-label="Minus one">−</button><output>${t.s}</output><button class="gold" data-sc="${i}:1" aria-label="Plus one">+</button></div>`).join('')}
  <div class="row"><button data-act="addTeam">Add team</button><button class="ghost" data-act="zero">Reset scores</button>${S.teams.length>1?'<button class="ghost" data-act="delTeam">Remove last team</button>':''}</div>
- <p class="note">Chatterbox, No-Say Words, Mime Time, Doodle Dash and the quiz add their points here. Saved on this phone.</p>`);
+ <p class="note">Chatterbox, Zip It!, Mime Time, Doodle Dash and the quiz add their points here. Saved on this phone.</p>`);
 }
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const die=v=>`<div class="die roll" aria-label="${v}">${[...Array(9).keys()].map(i=>`<i class="${PIPS[v].includes(i)?'v':''}"></i>`).join('')}</div>`;
@@ -417,7 +420,7 @@ document.addEventListener('click',e=>{
  if(d.tset){T.tRun=false;stopTick();T.tLeft=+d.tset;tTimer();return}
  const a=d.act;if(!a)return;
  const acts={
-  surprise:()=>{const l=shuf(GAMES.filter(g=>g.type!=='tools'&&(FIL==='tv'?g.type==='tv':FIL==='phone'?g.type!=='tv':true)&&g.id!==ls.get('last','')));ls.set('last',l[0].id);const t=[...app.querySelectorAll('.tile')];let k=0;const hop=()=>{t.forEach(x=>x.classList.remove('hot'));if(!document.contains(t[0]))return;if(k<9){t[Math.floor(Math.random()*Math.min(6,t.length))].classList.add('hot');beep(400+k*50,.05,'triangle');k++;setTimeout(hop,60+k*9)}else{bell(true);setup(l[0].id);burst()}};hop()},
+  surprise:()=>{if(FIL==='multi'){const t=shuf([...app.querySelectorAll('.tile')])[0];SFX.play('win');burst();return t.click()}const l=shuf(GAMES.filter(g=>g.type!=='tools'&&(FIL==='tv'?g.type==='tv':FIL==='one'?g.type!=='tv':true)&&g.id!==ls.get('last','')));ls.set('last',l[0].id);const t=[...app.querySelectorAll('.tile')];let k=0;const hop=()=>{t.forEach(x=>x.classList.remove('hot'));if(!document.contains(t[0]))return;if(k<9){t[Math.floor(Math.random()*Math.min(6,t.length))].classList.add('hot');beep(400+k*50,.05,'triangle');k++;setTimeout(hop,60+k*9)}else{bell(true);setup(l[0].id);burst()}};hop()},
   tvHelp:()=>tvHelp(),
   tvTp:()=>{if(S.teams.length<6){S.teams.push({n:TN.find(n=>!S.teams.some(t=>t.n===n))||'Team '+(S.teams.length+1),s:0});save();re()}},
   tvTm:()=>{if(S.teams.length>2){S.teams.pop();S.turn=0;save();re()}},
@@ -481,6 +484,9 @@ const hd=document.querySelector('header');const hro=new ResizeObserver(()=>docum
  if(top&&ios&&!standalone&&!ls.get('noInstall',false)){ins.innerHTML='<span>Make it an app: tap Share, then Add to Home Screen.</span><button id="insX" aria-label="Hide tip">Got it</button>';ins.hidden=false;document.getElementById('insX').addEventListener('click',()=>{ins.hidden=true;ls.set('noInstall',true)})}}
 const sb=document.getElementById('sndBtn');sb.innerHTML=sndIc();sb.setAttribute('aria-label','Sound: '+SNDL[SFX.mode]);
 syncAdult();route.go();
+// pop-ups take the focus, and Escape closes the ones that can be closed
+new MutationObserver(()=>{const d=modal.querySelector('[role=dialog],[role=alertdialog]');if(d&&!d.contains(document.activeElement)){d.tabIndex=-1;d.focus({preventScroll:true})}}).observe(modal,{childList:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const b=modal.querySelector('[data-r=chx],[data-tv=stay],[data-r=nlx],[data-r=rox]');if(b)b.click()}});
 }
 </script>
 </body>

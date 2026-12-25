@@ -31,7 +31,7 @@ const KIND={
  near:{name:'Near Enough',rule:'Every answer is a number. Each team writes one down. Closest gets 2 points.',timed:true,up:'Pens down, show your numbers!',pts:2,
   make:n=>pick(NEAR,n).map(x=>{const [q,a]=x.split('~');return {id:x,q,a}}),ask:it=>`<div class="tvq big1">${esc(it.q)}</div>`,rev:it=>`<div class="tvq sm">${esc(it.q)}</div><div class="tva num">${esc(it.a)}</div><p class="tvs">Closest team takes the points</p>`},
  list:{name:'Name the Lot',rule:'Find everything on the list. Tap a tile when your team names it: 1 point each. Three wrong and it passes on.',own:true,
-  make:n=>pick(LISTS,n).map(x=>{const [q,a]=x.split('~');return {id:x,q,a:a.split(','),o:{},st:0}}),
+  make:n=>pick(LISTS,n).map(x=>{const [q,a]=x.split('~');return {id:x,q,a:a.split(',').map(y=>y.split('/')[0]),o:{},st:0}}),
   ask:it=>`<div class="tvq sm">${esc(it.q)}</div><div class="lot n${it.a.length>9?12:it.a.length}">${it.a.map((a,i)=>`<button data-lot="${i}" class="${it.o[i]!=null?'on':''}">${it.o[i]!=null?esc(a):`<b>${esc(a[0])}</b>${'_ '.repeat(Math.min(6,a.length-1))}`}</button>`).join('')}</div><div class="xs" aria-label="${it.st} strikes">${[0,1,2].map(i=>`<i class="${i<it.st?'on':''}">✕</i>`).join('')}</div>`,
   extra:()=>'<button class="pri" data-tv="strike">Wrong!</button>',
   rev:it=>`<div class="tvq sm">${esc(it.q)}</div><div class="lot n${it.a.length>9?12:it.a.length}">${it.a.map((a,i)=>`<button disabled class="${it.o[i]!=null?'on':'miss'}">${esc(a)}</button>`).join('')}</div>`},
@@ -99,7 +99,7 @@ const slam=(n,av='')=>{if(CALM.matches)return;const e=document.createElement('di
 const deal=()=>{const me=stage.querySelector('#tvm'),k=me.innerHTML.length,n=me.querySelectorAll('.opt').length;for(let i=0;i<n;i++)setTimeout(()=>{if(document.contains(me)&&me.querySelectorAll('.opt').length===n&&!me.querySelector('.yes'))SFX.play('deal',i)},(CALM.matches?0:380)+i*110)};
 const hold1=(ms)=>{const b=stage.querySelector('.tvbar .pri');if(b&&!CALM.matches){b.disabled=true;setTimeout(()=>{b.disabled=false},ms)}};
 const isOpt=k=>k==='mc'||k==='before'||k==='fact';
-function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b,.fhw2')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
+function fitTv(){const m=document.getElementById('tvm');if(!m)return;m.classList.add('m');let k=1.25;do{m.style.setProperty('--k',k);k-=.05}while(k>.35&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1||[...m.querySelectorAll('.opt,.lot button,.tva,.tvq,.iname,.crown,.sec b,.boom,.sp2 b,.fhw2,.lb,.br span,.pc>b')].some(e=>e.scrollWidth>e.clientWidth+1)));m.classList.remove('m')}
 addEventListener('resize',()=>{if(!TV)return;if(document.getElementById('skc'))skSize();fitTv()});
 const letters=s=>{let n=0;return s.split(' ').map(w=>`<span class="lw">${[...w].map(c=>`<span class="lt" style="--i:${n++}">${esc(c)}</span>`).join('')}</span>`).join(' ')};
 const introHtml=(k,name,rule)=>`<div class="intro"><div class="iico">${ICON[KI[k]]||ICON.night}</div><div class="iname" aria-label="${esc(name)}">${letters(name)}</div><p class="irule">${esc(rule)}</p></div>`;
@@ -150,7 +150,7 @@ function tvEnd(){
 const midGame=()=>RM?!['lobby','end'].includes(RM.ph):TV&&(TV.ph==='race'||TV.sc.some(x=>x>0)&&TV.ph!=='end'||TV.i>0||TV.ri>0&&TV.ph!=='end');
 function tvAct(a,b){
  if(wiping||!TV&&a!=='quit'&&a!=='leave')return;const it=TV&&TV.rounds&&(TV.cell||TV.rounds.length)?item():null;
- ({quit(){if(midGame()){SFX.play('tap');modal.innerHTML=`<div class="modal"><div role="alertdialog" aria-label="End the game"><h3 style="margin-top:0">End the game?</h3><p>${RM?'Everyone\'s phones will drop out.':'The scores from this game won\'t be saved.'}</p><div class="row"><button class="pri" data-tv="stay">Keep playing</button><button class="ghost" data-tv="leave">End it</button></div></div></div>`}else tvAct('leave')},stay(){modal.innerHTML=''},leave(){modal.innerHTML='';SFX.music('');roomClose();tvStop();TV=null;sess(false);wake(false);stage.innerHTML='';home()},
+ ({quit(){if(midGame()||RM&&pid().some(i=>i!=='me'&&live(i))){SFX.play('tap');modal.innerHTML=`<div class="modal"><div role="alertdialog" aria-label="End the game"><h3 style="margin-top:0">End the game?</h3><p>${RM?'Everyone\'s phones will drop out.':'The scores from this game won\'t be saved.'}</p><div class="row"><button class="pri" data-tv="stay">Keep playing</button><button class="ghost" data-tv="leave">End it</button></div></div></div>`}else tvAct('leave')},stay(){modal.innerHTML=''},leave(){modal.innerHTML='';SFX.music('');roomClose();tvStop();TV=null;sess(false);wake(false);stage.innerHTML='';home()},
   play(){wipe(()=>{if(!TV)return;TV.ph='ask';TV.giv={};tvR()})},
   rev(){tuneStop();const k=rd().k;TV.ph='rev';tvR();if(isOpt(k)){const m=stage.querySelector('.rv');SFX.play('suspense');setTimeout(()=>{if(m&&m.isConnected&&TV&&TV.ph==='rev'&&m.classList.contains('rv')){SFX.play('right');const y=m.querySelector('.yes,.stamp');if(y)FX.at(y,26)}},CALM.matches?0:900)}else{SFX.play('right');if(k!=='list'&&k!=='tiles')burst()}},
   clue(){it.n++;SFX.play('deal',it.n);tvR()},
@@ -198,7 +198,7 @@ function skDone(){const c=document.getElementById('skc');if(c)SK.it.img=c.toData
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 const wheelBox=w=>{
  const n=w.length,col=['#c8323a','#f2b632','#1f8f4e','#2467b8'],seg=w.map((x,i)=>{const a=i/n*2*Math.PI-Math.PI/2,b=(i+1)/n*2*Math.PI-Math.PI/2,m=(i+.5)/n*360-90,c=n%4===1&&i===n-1?'#b5377a':col[i%4];
-  return `<path d="M100 100L${100+96*Math.cos(a)} ${100+96*Math.sin(a)}A96 96 0 ${n<=2?1:0} 1 ${100+96*Math.cos(b)} ${100+96*Math.sin(b)}Z" fill="${c}"/><text transform="rotate(${m} 100 100)" x="190" y="103.5" text-anchor="end" fill="${c==='#f2b632'?'#2a1a00':'#fff'}">${esc(cut(x[0],13))}</text>`}).join('');
+  return `<path d="M100 100L${100+96*Math.cos(a)} ${100+96*Math.sin(a)}A96 96 0 ${n<=2?1:0} 1 ${100+96*Math.cos(b)} ${100+96*Math.sin(b)}Z" fill="${c}"/><text transform="rotate(${m} 100 100)" x="190" y="103.5" text-anchor="end" ${x[0].length>11?`textLength="${Math.min(66,x[0].length*5.2)}" lengthAdjust="spacingAndGlyphs"`:''} fill="${c==='#f2b632'?'#2a1a00':'#fff'}">${esc(cut(x[0],16))}</text>`}).join('');
  return `<div class="wbox"><div class="wclip"><svg id="wsvg" viewBox="0 0 200 200" aria-hidden="true">${seg}<circle cx="100" cy="100" r="13" fill="#fff8ee"/><path d="M100 91l2.600 6 6.400.500-5 4.300 1.600 6.200-5.600-3.500-5.600 3.500 1.600-6.200-5-4.300 6.400-.500z" fill="#c8323a"/></svg></div><div class="rim">${[...Array(16)].map((_,i)=>`<i style="--r:${i*22.5}deg;--i:${i%2}"></i>`).join('')}</div><i class="ptr"></i></div>`};
 function wheel(){
  const nm=ls.get('wh','f')==='n'&&names().length>1;
