@@ -275,3 +275,10 @@ body:has(.stage) #snow,body:has(.stage) #lights{display:none}
 @keyframes herotw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.hero h2.go i,.hero h2 .tw{animation:none}}
 @media(orientation:landscape) and (max-height:480px){.hero .htx{left:20px;right:auto;top:18px;text-align:left}.hero h2.go{font-size:44px;margin:0}}
+
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.srow .tile{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:0;padding:12px 16px;text-align:left}
+.srow .tile .ti{flex:none;width:46px;height:46px;margin:0}.srow .tile .ti svg{width:100%;height:100%}
+.srow .tx{display:block;min-width:0}.srow .tx b,.srow .tx small{display:block}
+.plist.cnt8{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(orientation:landscape){.plist.cnt8{grid-template-columns:repeat(4,minmax(0,1fr))}}

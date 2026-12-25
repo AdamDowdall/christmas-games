@@ -223,7 +223,7 @@ function joinView(code=''){
  window.scrollTo(0,0);
 }
 async function join(code,nm){
- SFX.ready();SFX.play('open');wake(true);const J=PJ={code,nm,id:mid(),st:null,key:'',heard:0,since:Date.now(),t0:0};
+ SFX.ready();sess(SFX.mode>0);SFX.play('open');wake(true);const J=PJ={code,nm,id:mid(),st:null,key:'',heard:0,since:Date.now(),t0:0};
  stage.innerHTML='<div class="stage pj"></div>';J.ck=setInterval(pClock,100);pDraw();modal.innerHTML='';
  const hi=()=>J.net&&J.net.send({t:'hi',id:J.id,nm:J.nm,av:myAv(),bz:myBz(),kd:ls.get('kid',0)});
  try{const L=await link(code,'p',m=>PJ===J&&pMsg(m),()=>{if(PJ===J){hi();pDraw()}});if(PJ!==J){L.close();return}J.net=L}catch(e){J.err=true;pDraw()}

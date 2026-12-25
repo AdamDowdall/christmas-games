@@ -568,6 +568,13 @@ body:has(.stage) #snow,body:has(.stage) #lights{display:none}
 @keyframes herotw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.hero h2.go i,.hero h2 .tw{animation:none}}
 @media(orientation:landscape) and (max-height:480px){.hero .htx{left:20px;right:auto;top:18px;text-align:left}.hero h2.go{font-size:44px;margin:0}}
+
+.srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.srow .tile{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:0;padding:12px 16px;text-align:left}
+.srow .tile .ti{flex:none;width:46px;height:46px;margin:0}.srow .tile .ti svg{width:100%;height:100%}
+.srow .tx{display:block;min-width:0}.srow .tx b,.srow .tx small{display:block}
+.plist.cnt8{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(orientation:landscape){.plist.cnt8{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the big mix: picks, bets, quick fire, awards */
 button.opt{min-height:0;width:100%;border:0;cursor:pointer}.opt span{flex:1;min-width:0}.opts.one{grid-template-columns:1fr;max-width:calc(var(--u)*72)}.opts.dbl,.opts.bet{text-align:center}.opts.dbl .opt,.opts.bet .opt{justify-content:center;text-align:center}
 .opts.dbl .opt{min-height:calc(var(--m)*11)}.opts.bet{grid-template-columns:1fr 1fr}.opts.bet .opt{min-height:calc(var(--m)*9);font-size:calc(var(--m)*3.3);padding-left:calc(var(--m)*.8);padding-right:calc(var(--m)*.8)}.opts.bet .opt b{display:block;font:400 1.5em/1.05 "Lilita One",Nunito,sans-serif}
@@ -1831,13 +1838,13 @@ const PG={
   html(m,id,c){const v=m.v,q=ptext(`Who's most likely to ${esc(v.q)}?`,m.ph==='vote'?'':'sm2');if(m.ph==='vote')return {b:q+pickL(m,id,c,'vote',v.o.map(i=>avO(m,i)+`<span>${nmO(m,i)}</span>`),{v:v.o,c:'ppl'}),s:'Tap a name. Yes, you can pick yourself.',scr:1};return {b:q+votes(m,v.o,v.c,v.v),scr:1}}},
  p_wyr:{min:2,len:[8,16],items:n=>some(allOf(WYR,WYR_G),n).map(x=>{const [a,b]=x.split('~');return {a,b}}),rule:'Pick a side in secret. 5 points for being with the majority.',
   begin(){RM.g={v:{}};pgPh('vote',35,pid())},act(id,a,v){v=+v;if(a!=='vote'||RM.ph!=='vote'||v!==0&&v!==1)return 'x';RM.g.v[id]=v},
-  time(){const c=tally(),x=c[0]||0,y=c[1]||0;if(x>1&&!y||y>1&&!x)RM.mt=(RM.mt||0)+1;if(x!==y)for(const i in RM.g.v)if(RM.g.v[i]===(x>y?0:1))won(i,5);pgPh('show')},
-  view(){const it=pit();return {o:[it.a,it.b],v:RM.ph==='show'?RM.g.v:0}},
-  html(m,id,c){return {b:ptext('Would you rather…','sm2')+(m.ph==='vote'?pickL(m,id,c,'vote',m.v.o.map(esc),{c:'two2'}):split(m,m.v.o)),s:m.ph==='vote'?'Pick a side':''}}},
- p_never:{min:2,len:[8,16],items:n=>some(allOf(NEVER,NEVER_G),n).map(q=>({q})),rule:'Own up or stay innocent. 5 mischief points every time you have.',
-  begin(){RM.g={v:{}};pgPh('vote',35,pid())},act(id,a,v){v=+v;if(a!=='vote'||RM.ph!=='vote'||v!==0&&v!==1)return 'x';RM.g.v[id]=v},
-  time(){for(const i in RM.g.v)if(RM.g.v[i]===0)won(i,5);pgPh('show')},view(){return {q:pit().q,v:RM.ph==='show'?RM.g.v:0}},
-  html(m,id,c){const o=['I have','Never!'];return {b:ptext(`Never have I ever ${esc(m.v.q)}`)+(m.ph==='vote'?pickL(m,id,c,'vote',o,{c:'two2'}):split(m,o)),s:m.ph==='vote'?'Be honest. It shows who when everyone\'s in.':''}}},
+  time(){const c=tally(),x=c[0]||0,y=c[1]||0;if(x>1&&!y||y>1&&!x)RM.mt=(RM.mt||0)+1;if(x!==y)for(const i in RM.g.v)if(RM.g.v[i]===(x>y?0:1))won(i,RM.i===RM.items.length-1?10:5);pgPh('show')},
+  view(){const it=pit();return {o:[it.a,it.b],l:RM.i===RM.items.length-1?1:0,v:RM.ph==='show'?RM.g.v:0}},
+  html(m,id,c){return {b:ptext('Would you rather…','sm2')+(m.ph==='vote'?pickL(m,id,c,'vote',m.v.o.map(esc),{c:'two2'}):split(m,m.v.o)),s:m.ph==='vote'?m.v.l?'Last one: double points!':'Pick a side':''}}},
+ p_never:{min:2,len:[8,16],items:n=>some(allOf(NEVER,NEVER_G),n).map(q=>({q})),rule:'Own up in secret, then guess how many of you have. Spot on is 10 points, one out is 4.',
+  begin(){RM.g={v:{}};pgPh('vote',35,pid())},act(id,a,v){v=+v;if(a==='count'&&RM.ph==='count'){if(!(v>=0&&v<=7&&v%1===0))return 'x';RM.g.c[id]=v;return}if(a!=='vote'||RM.ph!=='vote'||v!==0&&v!==1)return 'x';RM.g.v[id]=v},
+  time(){const g=RM.g,n=Math.min(7,Object.values(g.v).filter(x=>x===0).length);if(RM.ph==='vote'){if(!Object.keys(g.v).length)return pgPh('show');g.c={};return pgPh('count',25,pid())}for(const i in g.c)won(i,g.c[i]===n?10:Math.abs(g.c[i]-n)===1?4:0);pgPh('show')},view(){const g=RM.g,s=RM.ph==='show';return {q:pit().q,k:Math.min(7,pid().length),v:s?g.v:0,c:s?g.c||{}:0}},
+  html(m,id,c){const o=['I have','Never!'],hv=m.ph==='show'?Math.min(7,Object.values(m.v.v||{}).filter(x=>x===0).length):0,sp=m.ph==='show'?Object.keys(m.v.c||{}).filter(i=>m.v.c[i]===hv&&m.pl[i]):[];return {b:ptext(`Never have I ever ${esc(m.v.q)}`)+(m.ph==='vote'?pickL(m,id,c,'vote',o,{c:'two2'}):m.ph==='count'?pickL(m,id,c,'count',Array.from({length:m.v.k+1},(_,i)=>i===0?'Nobody':i===7?'7 or more':String(i)),{c:m.v.k>4?'cnt8':'two2'}):split(m,o)+(sp.length?`<p class="tvs">Spot on: ${andL(sp.map(i=>nmO(m,i)))}</p>`:'')),s:m.ph==='vote'?'Be honest. It shows who in a moment.':m.ph==='count'?'How many of you have?':''}}},
  p_elf:{min:3,len:[3,6],items(n){const ps=PACKS.filter(p=>['gfood','gplaces','ganimals','gthings','gsport','gjobs'].includes(p.id));return draw(ps.flatMap(p=>p.w)).slice(0,n).map(w=>{S.seen[w]=1;const p=ps.find(x=>x.w.includes(w));return {w,p:p.n,o:shuf([w,...shuf(p.w.filter(x=>x!==w)).slice(0,5)])}})},
   rule:'Everyone gets the same secret word, except the odd elf. Say one clue each, then vote.',
   begin(){const l=shuf(liveIds());RM.g={e:l[l.length>1?1+Math.floor(Math.random()*(l.length-1)):0],v:{},l};pgPh('secret',0,[])},
@@ -2852,7 +2859,7 @@ function joinView(code=''){
  window.scrollTo(0,0);
 }
 async function join(code,nm){
- SFX.ready();SFX.play('open');wake(true);const J=PJ={code,nm,id:mid(),st:null,key:'',heard:0,since:Date.now(),t0:0};
+ SFX.ready();sess(SFX.mode>0);SFX.play('open');wake(true);const J=PJ={code,nm,id:mid(),st:null,key:'',heard:0,since:Date.now(),t0:0};
  stage.innerHTML='<div class="stage pj"></div>';J.ck=setInterval(pClock,100);pDraw();modal.innerHTML='';
  const hi=()=>J.net&&J.net.send({t:'hi',id:J.id,nm:J.nm,av:myAv(),bz:myBz(),kd:ls.get('kid',0)});
  try{const L=await link(code,'p',m=>PJ===J&&pMsg(m),()=>{if(PJ===J){hi();pDraw()}});if(PJ!==J){L.close();return}J.net=L}catch(e){J.err=true;pDraw()}
@@ -3281,6 +3288,7 @@ const enter=()=>{if(!CALM.matches)app.animate([{opacity:0,transform:'translateY(
 let CUR='';let FIL=ls.get('fil','all');if(!['all','one','multi','tv'].includes(FIL))FIL='all';
 const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Secret screen</em>':''}</button>`;
 function heroL(t,n){return t.split(' ').map(w=>`<em>${[...w].map(c=>`<i style="--i:${n++}">${c}</i>`).join('')}</em>`).join(' ')}
+function startRow(){return `<h3 class="sec">Start here</h3><div class="srow">${[['data-r="phx" data-v="room"','a_w','c-blue','The quiz show','Everyone plays, 10 to 15 minutes'],['data-go="fh"','','c-red','Forehead Frenzy','One phone, a minute a go'],['data-r="phx" data-v="p_brain"','','c-gold','Same Brain','All ages, about 5 minutes'],['data-r="phx" data-v="p_point"','','c-green','Point the Finger','Big laughs, about 5 minutes']].map(([d,ic,c,n,s])=>{const v=(d.match(/data-v="(\w+)"/)||[])[1];return `<button ${d} class="tile ${c}"><span class="ti">${ICON[v?PI(v).ic:G('fh').ic]}</span><span class="tx"><b>${n}</b><small>${s}</small></span></button>`}).join('')}</div>`}
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
  const secs=FIL==='multi'?[]:SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='one'?k!=='tv'&&k!=='net':true),twin=['p_elf','p_sketch','p_point'];
@@ -3288,7 +3296,7 @@ function home(){
  ${backIn()}<div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
  <div class="seg" role="group" aria-label="Show">${[['all','All'],['multi','Everyone\'s phones'],['one','One phone'],['tv','Telly']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
- ${FIL==='multi'?GSEC.map(([t,l])=>`<h3 class="sec">${t}</h3><div class="grid">${l.map(mTile).join('')}</div>`).join(''):''}${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k&&!twin.includes(g.id)).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
+ ${FIL==='all'?startRow():''}${FIL==='multi'?GSEC.map(([t,l])=>`<h3 class="sec">${t}</h3><div class="grid">${l.map(mTile).join('')}</div>`).join(''):''}${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k&&!twin.includes(g.id)).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
  <p class="mode">${S.adult?'Grown-ups mode is on: cheeky packs, forfeits and questions are mixed in.':'Family mode. Tap Grown-ups at the top for cheeky 18+ extras.'}</p>`;
  route.set('');
  window.scrollTo(0,0);SFX.music('');if(home.on)enter();home.on=1;

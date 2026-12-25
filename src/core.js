@@ -42,6 +42,7 @@ const enter=()=>{if(!CALM.matches)app.animate([{opacity:0,transform:'translateY(
 let CUR='';let FIL=ls.get('fil','all');if(!['all','one','multi','tv'].includes(FIL))FIL='all';
 const tile=(g,i=0)=>`<button style="--i:${Math.min(i,9)}" class="tile c-${g.c} ${g.id==='night'||g.id==='room'?'wide':''}" data-go="${g.id}"><span class="ti">${ICON[g.ic]}</span><b>${g.name}</b><small>${g.d}</small>${g.po?'<em>Secret screen</em>':''}</button>`;
 function heroL(t,n){return t.split(' ').map(w=>`<em>${[...w].map(c=>`<i style="--i:${n++}">${c}</i>`).join('')}</em>`).join(' ')}
+function startRow(){return `<h3 class="sec">Start here</h3><div class="srow">${[['data-r="phx" data-v="room"','a_w','c-blue','The quiz show','Everyone plays, 10 to 15 minutes'],['data-go="fh"','','c-red','Forehead Frenzy','One phone, a minute a go'],['data-r="phx" data-v="p_brain"','','c-gold','Same Brain','All ages, about 5 minutes'],['data-r="phx" data-v="p_point"','','c-green','Point the Finger','Big laughs, about 5 minutes']].map(([d,ic,c,n,s])=>{const v=(d.match(/data-v="(\w+)"/)||[])[1];return `<button ${d} class="tile ${c}"><span class="ti">${ICON[v?PI(v).ic:G('fh').ic]}</span><span class="tx"><b>${n}</b><small>${s}</small></span></button>`}).join('')}</div>`}
 function home(){
  stopTick();tvStop();TV=null;back.hidden=true;stage.innerHTML='';
  const secs=FIL==='multi'?[]:SECTIONS.filter(([k])=>FIL==='tv'?k==='tv':FIL==='one'?k!=='tv'&&k!=='net':true),twin=['p_elf','p_sketch','p_point'];
@@ -49,7 +50,7 @@ function home(){
  ${backIn()}<div class="cta"><button class="pri wide9" data-r="hostp">${ICON.phones}<span>Play together on your phones<small>One QR code, every game</small></span></button><button class="gold" data-r="joinv">Join a game</button><button class="cream" data-act="surprise">Surprise me</button></div><p class="tlk"><button class="ghost" data-act="tvHelp">${ICON.tv}<span>Put it on the telly</span></button></p>
  ${S.teams.some(t=>t.s)?`<button class="board" data-act="toTools" aria-label="Scoreboard">${S.teams.slice().sort((a,b)=>b.s-a.s).map(t=>`<span>${esc(t.n)}<b>${t.s}</b></span>`).join('')}</button>`:''}
  <div class="seg" role="group" aria-label="Show">${[['all','All'],['multi','Everyone\'s phones'],['one','One phone'],['tv','Telly']].map(([k,n])=>`<button data-fil="${k}" aria-pressed="${FIL===k}">${n}</button>`).join('')}</div>
- ${FIL==='multi'?GSEC.map(([t,l])=>`<h3 class="sec">${t}</h3><div class="grid">${l.map(mTile).join('')}</div>`).join(''):''}${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k&&!twin.includes(g.id)).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
+ ${FIL==='all'?startRow():''}${FIL==='multi'?GSEC.map(([t,l])=>`<h3 class="sec">${t}</h3><div class="grid">${l.map(mTile).join('')}</div>`).join(''):''}${secs.map(([k,n])=>`<h3 class="sec">${n}</h3><div class="grid">${GAMES.filter(g=>g.sec===k&&!twin.includes(g.id)).map((g,i)=>tile(g,i)).join('')}</div>`).join('')}
  <p class="mode">${S.adult?'Grown-ups mode is on: cheeky packs, forfeits and questions are mixed in.':'Family mode. Tap Grown-ups at the top for cheeky 18+ extras.'}</p>`;
  route.set('');
  window.scrollTo(0,0);SFX.music('');if(home.on)enter();home.on=1;
