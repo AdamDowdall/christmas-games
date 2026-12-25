@@ -45,7 +45,7 @@ PG.p_cards={min:3,len:[8,16],st:4,items:n=>nlQ(n).map(q=>({q})),
  open(){const P=PG.p_cards,g=RM.g,it=pit(),nd=nlGaps(it.q);P.deal();if(it.sp==='back'){if(!it.a)it.a=g.k.pop()||P.deck()[0];it.q='';g.hq={};pid().forEach(P.dealQ)}
   if(it.sp==='dip'){pid().filter(nlPlays).forEach(i=>{if(live(i))g.p[i]=shuf(g.h[i]).slice(0,nd)});return P.table()}
   pgPh('pick',100,pid().filter(nlPlays))},
- deal(){const g=RM.g,used=new Set([...Object.values(g.h).flat(),...Object.values(g.p).flat()]);l=pid();l.forEach(i=>g.h[i]=g.h[i]||[]);let k=0;for(let n=0;n<8;n++)l.forEach(i=>{const h=g.h[i];while(h.length<=n&&k++<4000){if(!g.k.length)g.k=PG.p_cards.deck();const c=g.k.pop();if(!used.has(c)){h.push(c);used.add(c)}}})},
+ deal(){const g=RM.g,used=new Set([...Object.values(g.h).flat(),...Object.values(g.p).flat()]),l=pid();l.forEach(i=>g.h[i]=g.h[i]||[]);let k=0;for(let n=0;n<8;n++)l.forEach(i=>{const h=g.h[i];while(h.length<=n&&k++<4000){if(!g.k.length)g.k=PG.p_cards.deck();const c=g.k.pop();if(!used.has(c)){h.push(c);used.add(c)}}})},
  dealQ(i){const g=RM.g;if(!g.kq||g.kq.length<6){const no=new Set([...RM.items.map(x=>x.q),...Object.values(g.hq).flat()]),n=(pid().length+1)*5+6,fr=l=>draw(l).filter(q=>!no.has(q));let l=fr(nlSet('rq','q',NL_Q));if(l.length<n)l=shuf([...l,...fr(nlSet('rq','q',NL_Q,nlKeys())).filter(q=>!l.includes(q)).slice(0,n-l.length)]);g.kq=l.reverse()}g.hq[i]=[];while(g.hq[i].length<5&&g.kq.length)g.hq[i].push(g.kq.pop())},
  act(id,a,v){const g=RM.g,it=pit(),sp=it.sp,nd=sp==='back'?1:nlGaps(it.q||''),mine=(g.p||{})[id]||[],P=PG.p_cards;
   if(RM.ph==='stand')return a==='last'&&(id==='me'||id===cap())?(P.last(),'x'):'x';

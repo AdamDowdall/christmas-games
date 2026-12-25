@@ -159,6 +159,7 @@
 .pg-p_cards .pstrip .yay,.pg-p_cards .pstrip .sulk{margin-right:8px;flex:none}
 .big4.pg-p_cards .nlr:has(.nlwn){gap:calc(var(--m)*1)}.big4 .nlwn{gap:calc(var(--m)*.8)}.big4 .nlcf+.nlcf{margin:0}@media(orientation:landscape){.big4.pg-p_cards .nlrest:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:480px),(orientation:portrait) and (max-height:700px){.pg-p_cards:has(.nlr) .pfoot .big5{flex:1 0 auto;padding:6px 9px}.pg-p_cards:has(.nlr) .pfoot .ghost{flex:0 1 auto;min-width:0;padding:6px 8px;font-size:13px;line-height:1.1}}
+.nlaw .nlwy{padding:0 40px}.big4 .nlaw .nlwy{padding:0 calc(var(--m)*6.500)}@media(orientation:landscape) and (max-height:480px){.pg-p_cards:not(.big4) .nlaw .nlwy{padding:0}}
 @keyframes nlland{from{transform:translateY(-26px) rotate(-3deg) scale(.94);opacity:0}}
 @keyframes nldeal{from{transform:translate(calc(50% - var(--i,0)*3%),46vh) rotate(24deg);opacity:0}30%{opacity:1}}
 @keyframes nltoss{from{transform:translateY(-40vh) rotate(-28deg) scale(1.15);opacity:0}35%{opacity:1}}
@@ -175,5 +176,4 @@
 @keyframes nlpen{from{transform:translateX(-14px);opacity:0}}
 @keyframes nlrank{from{transform:translateY(calc(var(--d)*100%))}}
 @keyframes nljig{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
-
 .gin i,.gin b{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
