@@ -57,7 +57,7 @@ Object.assign(PG,{
    return m.ph==='dare'?{b:top+(id&&!me?pickL(m,id,c,'vote',['They did it!','Chickened out'],{c:'two2',col:['#1f8a4c','#c8323a']}):''),s:me?'Go on then!':'Did they really do it?'}:{b:top+split(m,['Did it','Chickened out'],['#1f8a4c','#c8323a'])}}},
  p_brain:{min:2,len:[6,12],items:n=>some(mixOf(BRAIN.any,BRAIN.xmas),n).map(q=>({q})),rule:'Everyone types the first thing that comes to mind. 5 points for every person who thinks the same.',
   begin(){RM.g={v:{}};pgPh('write',40,pid())},act(id,a,v){const t=tidy(v);if(a!=='type'||RM.ph!=='write')return 'x';if(!t)return 'Type something';RM.g.v[id]=t},
-  time(){const g=RM.g,o=[];for(const i in g.v){const s=o.find(x=>norm(x.t)===norm(g.v[i])||grade(g.v[i],[x.t]));s?s.by.push(i):o.push({t:g.v[i],by:[i]})}o.sort((a,b)=>b.by.length-a.by.length);o.forEach(x=>x.by.forEach(i=>won(i,5*(x.by.length-1))));if(o[0]&&o[0].by.length>1)RM.mt=(RM.mt||0)+1;g.o=o;pgPh('show')},
+  time(){const g=RM.g,o=[];for(const i in g.v){const s=o.find(x=>twin(x.t,g.v[i]));s?s.by.push(i):o.push({t:g.v[i],by:[i]})}o.sort((a,b)=>b.by.length-a.by.length);o.forEach(x=>x.by.forEach(i=>won(i,5*(x.by.length-1))));if(o[0]&&o[0].by.length>1)RM.mt=(RM.mt||0)+1;g.o=o;pgPh('show')},
   view(){return {q:pit().q,o:RM.ph==='show'?RM.g.o:0}},
   html(m,id){const v=m.v;return m.ph==='write'?{b:ptext(`Name ${esc(v.q)}`),i:id?askBox('First thing you think of','Match the others',0,30):'',s:'Think like everyone else'}:{b:ptext(`Name ${esc(v.q)}`,'sm2')+`<div class="rl">${v.o.map((x,i)=>`<div class="${x.by.length>1?'truth':''}" style="--i:${i}"><b>${esc(x.t)}</b><small>${x.by.map(j=>nmO(m,j)).join(', ')}</small>${faces(m,x.by)}</div>`).join('')||'<div><b>Nobody answered!</b></div>'}</div>`,scr:1}}},
  p_five:{min:2,len:[3,6],items:n=>shuf(LETTERS).slice(0,n).map(l=>({l,c:shuf([...new Set(mixOf(FIVE_G,FIVE))]).slice(0,5)})),rule:'One letter, five categories. 10 points if nobody else wrote it, 5 if they did.',
@@ -110,8 +110,8 @@ function hostView(){
  RG='room';CUR='host';back.hidden=false;stopTick();roomClose();leave();RMO.v='';tvStop();TV=null;stage.innerHTML='';route.set('host');const nt=noTv();setTimeout(enter,0);
  app.innerHTML=`<div class="big">Everyone plays together</div>${canLink()?'':noWeb()}
  ${oldRoom()&&canLink()?`<button class="gold start" style="margin-bottom:14px" data-r="resume">Carry on with room ${esc(oldRoom().code)}</button>`:''}
- <label class="fld" for="mename">Your name<input id="mename" maxlength="14" value="${esc(ls.get('me',''))}" placeholder="Your name"></label>${charPick()}
- <h3>Is there a telly?</h3><div class="chips"><button class="chip" data-r="tv0" aria-pressed="${nt}">No, just phones</button><button class="chip" data-r="tv1" aria-pressed="${!nt}">Yes, this screen is on the telly</button></div>
- <div class="stick"><button class="pri start" data-r="openh" ${canLink()?'':'disabled'}>Open the room</button></div>
+ ${hostQ(nt)}
+ ${nt?`<label class="fld" for="mename">Your name<input id="mename" maxlength="14" value="${esc(ls.get('me',''))}" placeholder="Your name"></label>${charPick()}`:'<p class="note">Put this screen where everyone can see it. If you want to play too, join on your own phone like everyone else.</p>'}
+ <div class="stick"><button class="pri start" data-r="openh" ${canLink()?'':'disabled'}>${oldRoom()&&canLink()?'Start again':'Open the room'}</button></div>
  <ol class="how"><li>Everyone scans one QR code. Nothing to install, no accounts.</li><li>Pick from ${GSEC.flatMap(x=>x[1]).length} games. Nobody has to scan again.</li><li>Latecomers can join halfway through.</li></ol>`;window.scrollTo(0,0);
 }

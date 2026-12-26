@@ -50,19 +50,19 @@ const PG={
   begin(){const l=shuf(liveIds());RM.g={e:l[l.length>1?1+Math.floor(Math.random()*(l.length-1)):0],v:{},l};pgPh('secret',0,[])},
   act(id,a,v){const g=RM.g;if(a==='vote'&&RM.ph==='vote'){if(!RM.pl[v]||v===id)return 'x';g.v[id]=v;return}if(a==='word'&&RM.ph==='last'&&id===g.e){g.gw=+v;setTimeout((n=>()=>RM&&RM.n===n&&PG.p_elf.time())(RM.n),350);return}return 'x'},
   time(){const g=RM.g;if(RM.ph==='secret')return pgPh('vote',60,g.l);
-   if(RM.ph==='vote'){const c=tally(),mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(i=>c[i]===mx);g.c=top.length===1&&top[0]===g.e;if(g.c){for(const i in g.v)if(g.v[i]===g.e&&i!==g.e)won(i,10);return pgPh('last',30,[g.e])}won(g.e,15);return pgPh('show')}
+   if(RM.ph==='vote'){const c=tally(),mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(i=>c[i]===mx);g.c=top.length===1&&top[0]===g.e;if(g.c){for(const i in g.v)if(g.v[i]===g.e&&i!==g.e)won(i,10);return live(g.e)?pgPh('last',30,[g.e]):pgPh('show')}won(g.e,15);return pgPh('show')}
    g.ok=g.gw!=null&&pit().o[g.gw]===pit().w;if(g.ok)won(g.e,10);pgPh('show')},
   view(){const g=RM.g,p=RM.ph;return {p:pit().p,l:g.l,e:p==='last'||p==='show'?g.e:0,o:p==='last'?pit().o:0,w:p==='show'?pit().w:0,c:p==='show'?g.c:0,ok:g.ok,v:p==='show'?g.v:0}},
   priv(id){return RM.ph==='secret'||RM.ph==='vote'?id===RM.g.e?{e:1}:RM.g.l.includes(id)?{w:pit().w}:{}:{}},
   html(m,id,c,p){const v=m.v;
-   if(m.ph==='secret')return {b:(id?p.e?`<div class="sec elf">${ICON.odd}<p>You are the</p><b>Odd Elf!</b><p>The topic is ${esc(v.p)}. Blend in.</p></div>`:p.w?`<div class="sec"><p>The secret word is</p><b>${esc(p.w)}</b><p>Don't make your clue too easy</p></div>`:ptext('You\'re in from the next round.','sm2'):ptext('Look at your own phone. Keep it secret!'))+`<div class="ord">${v.l.map((i,n)=>`<span>${n+1}. ${avO(m,i)}${nmO(m,i)}</span>`).join('')}</div>`,s:'Go round in this order. One word each, out loud.'};
+   if(m.ph==='secret')return {b:(id?p.e?`<div class="sec elf"><p>You are the</p><b>Odd Elf!</b><p>The topic is ${esc(v.p)}. Blend in.</p></div>`:p.w?`<div class="sec"><p>The secret word is</p><b>${esc(p.w)}</b><p>Don't make your clue too easy</p></div>`:ptext('You\'re in from the next round.','sm2'):ptext('Look at your own phone. Keep it secret!'))+`<div class="ord">${v.l.map((i,n)=>`<span>${n+1}. ${avO(m,i)}${nmO(m,i)}</span>`).join('')}</div>`,s:'Go round in this order. One word each, out loud.'};
    if(m.ph==='vote')return {b:ptext('Who is the odd elf?','sm2')+pickL(m,id,c,'vote',v.l.map(i=>avO(m,i)+`<span>${nmO(m,i)}</span>`),{v:v.l,no:id,c:'ppl'}),s:c.pick!=null?wait2(m):p.w?`Your word: ${esc(p.w)}`:p.e?'You\'re the elf. Vote like you\'re not.':'Vote on your phone',scr:1};
    if(m.ph==='last')return {b:`<div class="who3">${avO(m,v.e)}<b>${nmO(m,v.e)} was the odd elf!</b></div>`+pickL(m,id,c,'word',v.o.map(esc),{view:id!==v.e}),s:id===v.e?'Caught! Guess the word to steal 10 points':'Caught! One last chance to guess the word',scr:1};
    const cn={};Object.values(v.v).forEach(x=>cn[x]=(cn[x]||0)+1);
    return {b:`<div class="who3">${avO(m,v.e)}<b>${nmO(m,v.e)} was the odd elf</b></div>${ptext(`The word was <u class="fill">${esc(v.w)}</u>`,'sm2')}<p class="tvs">${v.c?v.ok?'Caught, but guessed the word!':'Caught, and no idea what the word was.':'Got away with it! 15 points.'}</p>`+votes(m,v.l,cn,v.v),scr:1}}},
  p_sketch:{min:2,len:[6,12],items:n=>some(SKETCHES(),n).map(w=>({w})),rule:'One artist draws on their phone. Everyone sees it live and races to type the answer.',
   begin(){RM.ink=[];RM.g={a:turnOf(),ok:[],l:[]};pgPh('draw',85,pid().filter(i=>i!==RM.g.a))},
-  act(id,a,v){const g=RM.g,w=pit().w;if(a!=='type'||RM.ph!=='draw'||id===g.a)return 'x';if(g.ok.includes(id))return;const q=gradeQ(v,[w]);
+  act(id,a,v){const g=RM.g,w=pit().w;if(a!=='type'||RM.ph!=='draw'||id===g.a)return 'x';if(g.ok.includes(id))return;const q=gradeQ(v,[w],1);
    if(q&&q.ok){won(id,Math.max(4,15-3*g.ok.length));won(g.a,4);g.ok.push(id);SFX.play('right');return}
    if(q&&q.near)return '~'+q.near;g.l=[[id,tidy(v)],...g.l].slice(0,3);SFX.play('back');return 'Not that!'},
   time(){pgPh('show')},view(){const g=RM.g;return {a:g.a,ok:g.ok,l:g.l,w:RM.ph==='show'?pit().w:0}},priv(id){return id===RM.g.a?{w:pit().w}:{}},
@@ -75,11 +75,11 @@ const PG={
   begin(){const l=shuf(liveIds());RM.g={l,h:l[0],at:Date.now(),bang:Date.now()+18000+Math.random()*26000};pgPh('bomb',0,[])},
   act(id,a,v){const g=RM.g;
    // sending it back: anyone but the person who gave the answer, once per pass, and never straight into the bang
-   if(a==='back'){if(RM.ph!=='bomb'||!g.pv||v!==g.pv||id===g.pv||!RM.pl[g.pv]||!live(g.pv))return 'x';g.h=g.pv;g.pv='';g.bk=1;g.at=Date.now();g.bang=Math.max(g.bang,g.at+5000);SFX.play('wrong');jolt();return}if(a!=='pass'||RM.ph!=='bomb'||id!==g.h||Date.now()-g.at<1400)return 'x';g.pv=id;g.bk=0;const l=g.l.filter(i=>RM.pl[i]&&live(i)),i=l.indexOf(id);g.h=l[(i+1)%l.length];g.at=Date.now();SFX.play('whoosh');return},
+   if(a==='back'){if(RM.ph!=='bomb'||(g.bc||0)>2||!g.pv||v!==g.pv||id===g.pv||!RM.pl[g.pv]||!live(g.pv))return 'x';g.h=g.pv;g.pv='';g.bk=1;g.bc=(g.bc||0)+1;g.at=Date.now();g.bang=Math.max(g.bang,g.at+5000);SFX.play('wrong');jolt();return}if(a!=='pass'||RM.ph!=='bomb'||id!==g.h||Date.now()-g.at<1400)return 'x';g.pv=id;g.bk=0;const l=g.l.filter(i=>RM.pl[i]&&live(i)),i=l.indexOf(id);g.h=l[(i+1)%l.length];g.at=Date.now();SFX.play('whoosh');return},
   tick(){const g=RM.g,l=g.bang-Date.now();if(l<=0)return PG.p_pud.time();const gap=l<6000?260:l<14000?480:850;if(Date.now()-(g.tk||0)>gap){g.tk=Date.now();SFX.play('tick',l<6000)}if(Date.now()-g.at>4000&&!live(g.h)){const l2=g.l.filter(live);if(l2.length){g.h=l2[0];g.at=Date.now();pgSync()}}},
   time(){const g=RM.g;pid().forEach(i=>i!==g.h&&won(i,5));SFX.play('bang');pgPh('show')},
-  view(){return {q:pit().q,h:RM.g.h,pv:RM.g.pv||'',bk:RM.g.bk||0}},
-  html(m,id){const v=m.v,mine=id===v.h;if(m.ph==='bomb')return {b:ptext(esc(v.q),'sm2')+(mine?`<button class="pudb" data-r="act" data-a="pass" data-v="1">${ICON.pud}<b>Pass it!</b></button>`:`<div class="who3 tall">${avO(m,v.h)}<b>${nmO(m,v.h)} has the pudding</b></div>`),s:v.bk?mine?'Sent back! Give a better answer':`${nmO(m,v.h)} has to try again`:mine?'Say an answer out loud, then tap':'No repeats!',cls:mine?'hotp':'',f:id&&v.pv&&v.pv!==id?`<button class="cream" data-r="act" data-a="back" data-v="${v.pv}">Bad answer! Back to ${nmO(m,v.pv)}</button>`:''};
+  view(){const g=RM.g,l=g.l.filter(i=>RM.pl[i]&&live(i));return {q:pit().q,nx:l.length>2?l[(l.indexOf(g.h)+1)%l.length]:'',h:RM.g.h,pv:(RM.g.bc||0)>2?'':RM.g.pv||'',bk:RM.g.bk||0}},
+  html(m,id){const v=m.v,mine=id===v.h;if(m.ph==='bomb')return {b:ptext(esc(v.q),'sm2')+(mine?`<button class="pudb" data-r="act" data-a="pass" data-v="1">${ICON.pud}<b>Pass it!</b></button>`:`<div class="who3 tall">${avO(m,v.h)}<b>${nmO(m,v.h)} has the pudding</b></div>${id&&v.nx===id?'<p class="tvs">You\'re next! Think of one.</p>':''}`),s:v.bk?mine?'Sent back! Give a better answer':`${nmO(m,v.h)} has to try again`:mine?'Say an answer out loud, then tap':'No repeats!',cls:mine?'hotp':'',f:id&&v.pv&&v.pv!==id?`<button class="cream" data-r="act" data-a="back" data-v="${v.pv}">Bad answer! Back to ${nmO(m,v.pv)}</button>`:''};
    return {b:`<div class="boom">Bang!</div><div class="who3">${avO(m,v.h)}<b>${nmO(m,v.h)} was holding it</b></div><p class="tvs">5 points to everyone else</p>`}}},
  p_derby:{min:1,len:[3,6],items:n=>Array.from({length:n},()=>({})),rule:'Back a reindeer, then tap to cheer it on. Cheering helps a little, luck does the rest. 15 points for the winner, 5 for second.',
   begin(){RM.g={v:{}};pgPh('bet',30,pid())},act(id,a,v){v=+v;if(a!=='vote'||RM.ph!=='bet'||!RUN[v])return 'x';RM.g.v[id]=v},
@@ -97,7 +97,7 @@ const PG={
   html(m,id){const v=m.v;return m.ph==='write'?{b:ptext(esc(v.q)),i:id?askBox('Your number','0',1,14):'',s:'Closest wins'}:{b:ptext(esc(v.q),'sm2')+`<div class="tva num">${esc(v.a)}</div><div class="rl">${v.l.map(([i,n],k)=>`<div class="${k?'':'truth'}" style="--i:${k}"><b>${n.toLocaleString('en-GB',{useGrouping:!(n>1000&&n<2100)})}</b><small>${nmO(m,i)}</small>${avO(m,i)}</div>`).join('')||'<div><b>No guesses</b></div>'}</div>`,scr:1}}},
  p_lot:{min:1,len:[4,8],items:n=>some(mixOf(LISTS.any,LISTS.xmas),n).map(x=>{const [q,a]=x.split('~');return {q,a:a.split(',').map(y=>y.split('/')[0]),al:a.split(',').map(y=>y.split('/'))}}),rule:'Fill the board together. Type as many as you can. 3 points for each one you find first.',
   begin(){RM.g={o:{}};pgPh('find',75,[])},
-  act(id,a,v){const it=pit(),g=RM.g;if(a!=='type'||RM.ph!=='find')return 'x';const q=it.a.map((x,i)=>[i,grade(v,it.al[i])]).filter(x=>x[1]).sort((x,y)=>(y[1].ok?1:0)-(x[1].ok?1:0))[0];if(!q)return 'Not on the list';const i=q[0];if(g.o[i])return `${it.a[i]}: ${pn(g.o[i])} got there first`;g.o[i]=id;won(id,3);SFX.play('score',Object.keys(g.o).length);if(it.a.every((_,j)=>g.o[j]))setTimeout((n=>()=>RM&&RM.n===n&&PG.p_lot.time())(RM.n),900);return '+'+it.a[i]},
+  act(id,a,v){const it=pit(),g=RM.g;if(a!=='type'||RM.ph!=='find')return 'x';const q=it.a.map((x,i)=>[i,gradeQ(v,it.al[i])]).filter(x=>x[1]).sort((x,y)=>(y[1].ok?1:0)-(x[1].ok?1:0))[0];if(!q)return 'Not on the list';const i=q[0];if(g.o[i])return `${it.a[i]}: ${pn(g.o[i])} got there first`;g.o[i]=id;won(id,3);SFX.play('score',Object.keys(g.o).length);if(it.a.every((_,j)=>g.o[j]))setTimeout((n=>()=>RM&&RM.n===n&&PG.p_lot.time())(RM.n),900);return '+'+it.a[i]},
   time(){pgPh('show')},view(){const it=pit(),s=RM.ph==='show';return {q:it.q,a:it.a.map((x,i)=>RM.g.o[i]||s?[x,RM.g.o[i]||0]:[x[0],1])}},
   html(m,id){const v=m.v,n=v.a.length;return {b:ptext(esc(v.q),'sm2')+`<div class="lot n${n>9?12:n}">${v.a.map(([t,w])=>`<div class="lb ${w===1?'':w?'on':'miss'}">${w===1?`<b>${esc(t)}</b>${'_ '.repeat(4)}`:`${w?avO(m,w):''}<span>${esc(t)}</span>`}</div>`).join('')}</div>`,i:m.ph==='find'&&id?askBox('Type one, then another','Quick!',0,40):''}}}
 };
@@ -124,6 +124,7 @@ function pgGo(){
 function pgAct(id,m){
  const R=RM;if(m.n!==R.n||!R.pl[id])return;R.sq=R.sq||{};const key=m.n+':'+m.s,ks=(R.sk=R.sk||{})[id]=(R.sk[id]||[]).slice(-14);if(ks.includes(key))return rCast();ks.push(key);R.sq[id]=key;
  const e=PG[R.game].act(id,String(m.a||''),m.v);if(m.n!==R.n)return;R.er[id]=e||'';
+ if(!e&&R.ph==='write'&&!R.need.includes(id))R.need.push(id);
  if(!e&&R.need.includes(id)&&!R.got[id]){R.got[id]=1;if(!['p_sketch'].includes(R.game))SFX.play('lock');if(allIn()&&(R.fa=Date.now()))setTimeout((n=>()=>RM===R&&R.n===n&&allIn()&&PG[R.game].time())(R.n),750)}
  pgSync();
 }

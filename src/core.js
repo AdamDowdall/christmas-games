@@ -145,7 +145,7 @@ function timer(){
  if(left<=0){stopTick();bell(false);buzz([200,100,200]);results()}
 }
 function mark(v){
- if(!R||R.fb)return;const w=cur();S.seen[w]=1;R.log.push({w,v});R.i++;
+ if(!R||R.fb||!R.g.fh&&Date.now()-(R.lm||0)<350)return;R.lm=Date.now();const w=cur();S.seen[w]=1;R.log.push({w,v});R.i++;
  if(v>0){bell(true);buzz(40)}else beep(v<0?160:330,.15,v<0?'square':'sine');
  if(R.g.fh){
   const st=document.getElementById('st');if(!st){play();return}
@@ -187,9 +187,9 @@ function oddCard(){
  stage.innerHTML=`<div class="stage"><div class="bar"><b>Odd Elf Out</b><button class="ghost" data-act="toHome">Quit</button></div>
  <p style="text-align:center;font-size:20px">Pass the phone to <b>${esc(pname(O.i))}</b></p>
  <div class="reveal" id="rv" role="button" tabindex="0">Press and hold to peek<br><small>Let go to hide it</small></div>
- <div class="acts" style="margin-top:12px"><button class="okb" data-act="oddNext">Seen it. Next player</button></div></div>`;
+ <div class="acts" style="margin-top:12px"><button class="okb" data-act="oddNext" id="oddn" disabled>Seen it. Next player</button></div></div>`;
  const rv=document.getElementById('rv'),isImp=O.imp.includes(O.i);
- const show=e=>{e.preventDefault();rv.className='reveal on'+(isImp?' imp':'');rv.innerHTML=isImp?`<b style="font-size:34px">You're the imposter!</b><span>${O.hint&&O.packName?'Pack: '+esc(O.packName):'Blend in and listen hard.'}</span>`:`<span>The secret word is</span><b class="word">${esc(O.word)}</b>`};
+ const show=e=>{e.preventDefault();document.getElementById('oddn').disabled=false;rv.className='reveal on'+(isImp?' imp':'');rv.innerHTML=isImp?`<b style="font-size:34px">You're the imposter!</b><span>${O.hint&&O.packName?'Pack: '+esc(O.packName):'Blend in and listen hard.'}</span>`:`<span>The secret word is</span><b class="word">${esc(O.word)}</b>`};
  const hide=()=>{rv.className='reveal';rv.innerHTML='Press and hold to peek<br><small>Let go to hide it</small>'};
  rv.addEventListener('pointerdown',show);rv.addEventListener('pointerup',hide);rv.addEventListener('pointerleave',hide);rv.addEventListener('pointercancel',hide);rv.addEventListener('contextmenu',e=>e.preventDefault());
  rv.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')show(e)});rv.addEventListener('keyup',hide);
@@ -243,7 +243,7 @@ function wyrStart(){
 }
 function wyrCard(){
  if(W.i>=W.list.length){W.list=draw(W.list);W.i=0}
- const [a,b]=W.list[W.i].split('~');
+ const [a,b]=W.list[W.i].split('~');S.seen[W.list[W.i]]=1;save();
  app.innerHTML=`<div class="big">Would you rather…</div><div class="wyr"><button data-wy="0">${esc(a)}</button><p class="or">or</p><button data-wy="1">${esc(b)}</button></div>
  <div class="row"><button class="pri start" data-act="wyrNext">Next one</button></div><p class="note">${W.list.length} dilemmas${S.adult?', grown-up ones included':''}. Tap an option to pick your side.</p>${mixRow()}`;
  // keep 'or' between: grid places 3 items; style tweak
@@ -295,8 +295,8 @@ function fiveSetup(){
  window.scrollTo(0,0);
 }
 function fiveGo(){
- const secs=S.secs.five||60;F={L:LETTERS[Math.floor(Math.random()*LETTERS.length)],cats:shuf([...new Set(mixOf(FIVE_G,FIVE))]).slice(0,5),secs,end:Date.now()+secs*1000};
- wake(true);bell(true);
+ const secs=S.secs.five||60;F={L:LETTERS[Math.floor(Math.random()*LETTERS.length)],cats:draw([...new Set(mixOf(FIVE_G,FIVE))]).slice(0,5),secs,end:Date.now()+secs*1000};
+ F.cats.forEach(c=>S.seen[c]=1);save();wake(true);bell(true);
  stage.innerHTML=`<div class="stage" style="overflow:auto"><div class="bar"><b>Festive Five</b><div class="clock" id="clk">${fmt(secs)}</div><button class="ghost" data-act="fiveEnd">End</button></div><div class="cane"><div id="cane" style="width:100%"></div></div>
  <div class="card"><div class="letter">${F.L}</div><ol class="five">${F.cats.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div></div>`;
  stopTick();tick=setInterval(()=>{const l=(F.end-Date.now())/1000,c=document.getElementById('clk'),cn=document.getElementById('cane');if(c){c.textContent=fmt(l);c.classList.toggle('low',l<=10)}if(cn)cn.style.width=Math.max(0,l/F.secs*100)+'%';if(l<=0){stopTick();fiveEnd()}},200);
